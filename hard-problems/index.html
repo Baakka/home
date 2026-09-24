@@ -186,7 +186,7 @@ details.lean>summary::-webkit-details-marker{display:none}
 details.lean pre{margin:0;padding:.7rem 1rem 1rem;overflow-x:auto;line-height:1.5}
 details.lean code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
 @media print{details.lean{display:none}}
-#v14-proof-catalog{margin-top:1.4rem}.lean-declarations{padding:0 1rem;margin:.1rem 0 .5rem;overflow-wrap:anywhere}.editions{margin:.9rem 0 0;font-size:.78rem;letter-spacing:.02em;color:var(--ink-faint)}
+#v15-proof-catalog{margin-top:1.4rem}.lean-declarations{padding:0 1rem;margin:.1rem 0 .5rem;overflow-wrap:anywhere}.editions{margin:.9rem 0 0;font-size:.78rem;letter-spacing:.02em;color:var(--ink-faint)}
 .editions a{color:var(--ink-faint);text-decoration:none;border-bottom:1px solid var(--rule)}
 .editions a:hover{color:var(--accent);border-bottom-color:var(--accent)}
 details.lean>summary .runlean{float:right;margin-left:1rem;font-family:inherit;text-decoration:none;border-bottom:1px solid currentColor;opacity:.85}
@@ -202,7 +202,7 @@ details.lean>summary .runlean:hover{opacity:1}
 <header class="titlepage">
 <h1 class="booktitle">Why Problems Are Hard</h1>
 <p class="booksub">The Fibred Order of Difficulty</p>
-<p class="edition">Fourteenth edition</p>
+<p class="edition">Fifteenth edition</p>
 <p class="editions">Also in <a href="/hard-problems/fa/" hreflang="fa"><span lang="fa" dir="rtl">فارسی</span></a> &middot; Short version: <a href="/hard-problems/short/">English</a> &middot; <a href="/hard-problems/short/fa/" hreflang="fa"><span lang="fa" dir="rtl">فارسی</span></a></p>
 </header>
 
@@ -292,10 +292,22 @@ details.lean>summary .runlean:hover{opacity:1}
 </ol>
 </li>
 <li>
-<a href="#ch9" data-target="ch9"><span class="toc-num">9</span><span class="toc-text">What is machine checked</span></a>
+<a href="#ch9" data-target="ch9"><span class="toc-num">9</span><span class="toc-text">What a noisy report can guarantee</span></a>
 <ol class="toc-sub">
-<li><a href="#ch9-decision-bearing-benchmark-support" data-target="ch9-decision-bearing-benchmark-support"><span class="toc-text">Decision-bearing benchmark support</span></a></li>
-<li><a href="#ch9-what-the-new-calculations-add" data-target="ch9-what-the-new-calculations-add"><span class="toc-text">What the new calculations add</span></a></li>
+<li><a href="#ch9-guaranteed-success-for-a-noisy-report" data-target="ch9-guaranteed-success-for-a-noisy-report"><span class="toc-text">Guaranteed success for a noisy report</span></a></li>
+<li><a href="#ch9-a-more-informative-report-can-guarantee-nothing-more" data-target="ch9-a-more-informative-report-can-guarantee-nothing-more"><span class="toc-text">A more informative report can guarantee nothing more</span></a></li>
+<li><a href="#ch9-worked-example-paying-for-information-that-a-guarantee-cannot-use" data-target="ch9-worked-example-paying-for-information-that-a-guarantee-cannot-use"><span class="toc-text">Worked example: paying for information that a guarantee cannot use</span></a></li>
+<li><a href="#ch9-which-tests-a-comparison-needs" data-target="ch9-which-tests-a-comparison-needs"><span class="toc-text">Which tests a comparison needs</span></a></li>
+<li><a href="#ch9-deciding-the-comparison-is-hard" data-target="ch9-deciding-the-comparison-is-hard"><span class="toc-text">Deciding the comparison is hard</span></a></li>
+<li><a href="#ch9-graded-guarantees" data-target="ch9-graded-guarantees"><span class="toc-text">Graded guarantees</span></a></li>
+<li><a href="#ch9-what-this-chapter-establishes" data-target="ch9-what-this-chapter-establishes"><span class="toc-text">What this chapter establishes</span></a></li>
+</ol>
+</li>
+<li>
+<a href="#ch10" data-target="ch10"><span class="toc-num">10</span><span class="toc-text">What is machine checked</span></a>
+<ol class="toc-sub">
+<li><a href="#ch10-decision-bearing-benchmark-support" data-target="ch10-decision-bearing-benchmark-support"><span class="toc-text">Decision-bearing benchmark support</span></a></li>
+<li><a href="#ch10-what-the-new-calculations-add" data-target="ch10-what-the-new-calculations-add"><span class="toc-text">What the new calculations add</span></a></li>
 </ol>
 </li>
 <li>
@@ -316,7 +328,8 @@ details.lean>summary .runlean:hover{opacity:1}
 <p><strong>The argument in brief.</strong></p>
 <p>Difficulty claims concern constraints on achieving specified ends under specified conditions. An encounter records the task, information, actions, admitted methods, environment, and resources. Its successful attainable region records the performance bounds under which the task can be achieved. A full performance region also records failures and approximations; it supports a difficulty claim only when the relevant success condition is retained.</p>
 <p>The book's contribution is an audit of such claims. It separates finding a method from using one, a failure of knowledge from a missing physical path, and a change in the task from a change in its description. Information theory, control, abstraction, and complexity supply particular constraints. The fibred order organizes comparisons across different performance spaces after their semantic relation has been justified.</p>
-<p>The philosophical commitment is to objective constraints within justified encounters. A constraint can depend on chosen ends without depending on what the solver believes is achievable. Calling such constraints dispositions is a further interpretation. Chapter 6 considers what that interpretation explains, what could bear a disposition, and why neither a proof nor an invariant alone identifies a metaphysical ground. Worked examples address omitted success, discovery cost, overlapping obstacles, and disagreement about which encounter a practical decision requires.</p>
+<p>Chapter 9 adds mathematics of the book's own. Under its quantifier, one policy that must succeed in every admitted world, noisy reports are compared by the guarantees they permit. That order is strictly coarser than Blackwell's, the tests needed to decide it are known exactly, and deciding it is coNP-complete.</p>
+<p>The philosophical commitment is to objective constraints within justified encounters. A constraint can depend on chosen ends without depending on what the solver believes is achievable. Calling such constraints dispositions is a further interpretation. Chapter 6 considers what that interpretation explains, what could bear a disposition, and why neither a proof nor an invariant alone identifies a metaphysical ground. Worked examples address omitted success, discovery cost, overlapping obstacles, disagreement about which encounter a practical decision requires, and a sensor upgrade that no guarantee can use.</p>
 <p>Difficulty is often spoken of as though it were stored inside a problem. A conjecture is hard, a landscape is rugged, a system is complex. Yet the same calculation is routine with writable memory and impossible for a fixed finite machine that must retain an unbounded input. The same state is recoverable through one sensor and indistinguishable through another. The same target is reachable with one actuator and absent from the closure of another move set.</p>
 <p>A common problem-object can remain while the encounter with it changes. If the success condition changes, even the task may have changed. For that reason this book predicates operational difficulty primarily of an <strong>encounter</strong>, not of a bare object. Schematically, write</p>
 <div class="mathblock">\[
@@ -349,7 +362,7 @@ E=(Q,\mathsf{Succ},\Omega,\mathsf{Info},\mathsf{Act},
 </ol>
 <p>The fibred order is the mathematical implementation of steps 5 to 7, not the philosophy by itself. Within one comparison context, encounters determine regions of the same declared kind: successful regions for task difficulty, or full regions for graded performance. Inclusion gives a partial comparison. Across contexts, performance maps reindex ambient specifications by preimage. But such a map is admitted only after an encounter-alignment argument relates the tasks and worlds it is supposed to compare. Reindexing realized classes then requires a further closure or realization theorem.</p>
 <p>This division gives the construction one job. Ordinary Pareto analysis compares alternatives already expressed in one performance space; ordinary model-relative complexity fixes one machine and one family. Neither alone justifies a claim transported from simulator to hardware, from abstraction to execution, or from one success criterion to another. The framework separates semantic comparability, performance transport, and realizability transport.</p>
-<p>The argument proceeds from representation and feedback, through robustness and fault, to reachability, abstraction, complexity, cross-context comparison, environments that react to being modeled, and problem families whose nearby members stop being reliable guides. The mathematics is used locally. No universal scale or datatype is offered, and no machine-checked theorem is allowed to stand in for the philosophical, empirical, or normative argument that gives it a reading.</p>
+<p>The argument proceeds from representation and feedback, through robustness and fault, to reachability, abstraction, complexity, cross-context comparison, environments that react to being modeled, problem families whose nearby members stop being reliable guides, and noisy interfaces compared by the guarantees they permit. The mathematics is used locally. No universal scale or datatype is offered, and no machine-checked theorem is allowed to stand in for the philosophical, empirical, or normative argument that gives it a reading.</p>
 </section>
 <section class="chapter" id="ch1" aria-labelledby="ch1-h">
 <h2 id="ch1-h"><span class="chaplabel">Chapter 1</span>Representation is a state in a feedback loop</h2>
@@ -366,6 +379,7 @@ Z_t=q_t(H_0,Y_1,\ldots,Y_t).
 <p>and an action can be chosen as \(A_t=\pi_t(H_0,Y_{&lt;t})\). The random tape does not initially supply information about the unknown, but it must remain in the history. Once it selects sensing actions, discarding it from a conditional mutual-information expression can make the expression false.</p>
 <p>This formulation separates representation quality from the amount of prose used to describe it. A large state can preserve irrelevant distinctions. A small sufficient statistic can preserve exactly those needed by one loss function. Compression is therefore task-relative: the same quotient can be exact for one decision and destructive for another.</p>
 <p>There is already a preorder here before probability enters. A deterministic experiment \(o_f\) refines \(o_c\) when \(o_c=k\circ o_f\) for some post-processing map \(k\). Equality of fine reports then forces equality of coarse reports, so the fine compatibility class is smaller. Consequently, every action robust under the coarse report remains robust under the fine one. Mutual factorization preserves the compatibility classes and every robust action set. A two-state quotient can make the inclusion strict by merging states that require different actions. Distinct relabelings can occupy the same position, so antisymmetry requires identifying mutually factoring reports. This deterministic refinement preorder is the noiseless factorization case of <a href="https://doi.org/10.1214/aoms/1177729032">Blackwell's comparison of statistical experiments</a>: the coarse report is obtained by post-processing the fine report. Blackwell's theorem treats stochastic experiments and all decision problems; the elementary result here uses deterministic reports and declared robust-action sets. It is distinct from the Shannon data-processing inequality used below.</p>
+<p>For noisy reports the book's own quantifier does not reproduce Blackwell's order. When one policy must succeed with a declared probability in every admitted world, noisy reports are compared by the guarantees they permit, and Chapter 9 shows that this comparison is strictly coarser than Blackwell's. The deterministic preorder above is unaffected: when either report is deterministic the two comparisons coincide.</p>
 <h3 id="ch1-feedback-cannot-invent-information">Feedback cannot invent information</h3>
 <p>Because \(Z_t\) is constructed from the initial state and the transcript, the data-processing inequality in <a href="https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf">Shannon's information framework</a> gives</p>
 <div class="mathblock">\[
@@ -849,7 +863,7 @@ q_!(A)=\{q(x):x\in A\}
 <tr><th>framework</th><th>object being compared</th><th>relation to this book</th></tr>
 </thead>
 <tbody>
-<tr><td>Blackwell order</td><td>statistical experiments, ordered by decision performance or garbling</td><td>the deterministic observation preorder is a special case</td></tr>
+<tr><td>Blackwell order</td><td>statistical experiments, ordered by decision performance or garbling</td><td>the deterministic observation preorder is a special case; for noisy reports, the guarantee order of Chapter 9 is strictly coarser</td></tr>
 <tr><td>Medvedev and Weihrauch degrees</td><td>mass problems or multivalued computational problems, ordered by uniform solution transformations</td><td>they compare computational content; this book instead compares attainable resource/loss regions after an encounter is fixed</td></tr>
 <tr><td>complexity measures</td><td>programs and functions under a declared machine and measure</td><td>these supply coordinates and bounds inside one context</td></tr>
 <tr><td>Pareto optimization and monotone co-design</td><td>feasible implementations, functionality, resources, and minimal antichains</td><td>these supply the attainable-region geometry and already support compositional engineering tradeoffs</td></tr>
@@ -1383,8 +1397,85 @@ Q_t:\quad\text{find }x\text{ such that }tx=1.
 <p>The chapter's diagnostic can therefore be stated without a new hierarchy of hardness: declare proximity, distinguish selected from available methods, measure attainable cost, and prove the transport or failure being claimed. These are concrete uses of the encounter audit, not additional definitions of what makes all mathematics hard.</p>
 </section>
 <section class="chapter" id="ch9" aria-labelledby="ch9-h">
-<h2 id="ch9-h"><span class="chaplabel">Chapter 9</span>What is machine checked</h2>
-<p>The fourteenth edition revises the interpretation and application of the existing formal core. Its parcel counterexample, marked-candidate discovery bound, overlapping-obstacle table, and average-versus-deadline example are prose arguments. No new Lean verification is claimed for them. The success profile convention specializes the existing region-order construction; the adequacy of an application's success representation remains an obligation.</p>
+<h2 id="ch9-h"><span class="chaplabel">Chapter 9</span>What a noisy report can guarantee</h2>
+<p>Chapter 1 compared deterministic reports. A fine report refines a coarse one when the coarse report can be computed from it, and every action robust under the coarse report stays robust under the fine one. For noisy reports the classical comparison is Blackwell's: one experiment is more informative than another when the second is a garbling, a randomized post-processing, of the first. That comparison evaluates a report by the expected payoffs it supports for every prior and every decision problem.</p>
+<p>This book asks a different question of an interface. A task either succeeds or fails, one policy is chosen before the world is known, and the policy must succeed with a declared probability in every admitted world. This chapter shows that this quantifier induces its own order on noisy reports. The order is coarser than Blackwell's, the tests needed to decide it are known exactly, and deciding it is nevertheless harder.</p>
+<h3 id="ch9-guaranteed-success-for-a-noisy-report">Guaranteed success for a noisy report</h3>
+<p>Let \(W\) be a finite set of worlds. A noisy report, or experiment, is a matrix \(K\) whose row \(w\) is the distribution of signals in world \(w\). A task with binary success is described by its actions, each identified with the set of worlds in which it succeeds; write \(\mathcal S\) for this family of sets. A policy chooses, possibly at random, an action for each signal. Its guarantee is its smallest success probability over the worlds, and the value of the task under \(K\) is the best guarantee:</p>
+<div class="mathblock">\[
+V_K(\mathcal S)=\max_{p}\ \min_{w\in W}\ \sum_{o}K(o\mid w)
+\sum_{A\in\mathcal S,\ w\in A}p(A\mid o).
+\]</div>
+<p>The minimax theorem expresses the same number through a least favorable distribution over worlds:</p>
+<div class="mathblock">\[
+V_K(\mathcal S)=\min_{\pi}\ \sum_{o}\ \max_{A\in\mathcal S}\ \sum_{w\in A}\pi(w)K(o\mid w).
+\]</div>
+<p>The distribution \(\pi\) is not a belief held by the solver. It is a certificate: every policy's guarantee is at most the right-hand side for every \(\pi\), so a policy and a distribution with equal values settle the value exactly. Such a pair is a <strong>blame certificate</strong>. The policy shows a guarantee the report permits. The distribution shows that no policy using the report can exceed it. A deployed policy that falls short of the value is at fault; the remaining gap belongs to the report.</p>
+<p>Write \(K\succeq_{\mathrm{WCS}}L\) when \(V_K(\mathcal S)\ge V_L(\mathcal S)\) for every task \(\mathcal S\): every guarantee available under \(L\) is available under \(K\). Garbling is sufficient for this. If \(L\) is obtained by passing the signal of \(K\) through a random channel, then any policy for \(L\), composed with that channel, is a policy for \(K\) with the same success in every world. The converse is where the two orders part.</p>
+<h3 id="ch9-a-more-informative-report-can-guarantee-nothing-more">A more informative report can guarantee nothing more</h3>
+<p>Take two worlds and two reports:</p>
+<div class="mathblock">\[
+K=\begin{pmatrix}2/3&amp;1/3\\1/3&amp;2/3\end{pmatrix},
+\qquad
+L=\begin{pmatrix}1&amp;0\\1/2&amp;1/2\end{pmatrix}.
+\]</div>
+<p>On two worlds only one task can distinguish reports: identify the world. Every other task either fails in some world under every report or succeeds everywhere under every report. For identification, \(K\) guarantees \(2/3\) by naming the world its signal suggests. \(L\) also guarantees \(2/3\). On its second signal it names the second world. On its first signal it names the first world with probability \(2/3\) and the second otherwise, so the first world succeeds with probability \(2/3\) and the second with probability \(1/2\cdot1/3+1/2=2/3\). The distributions \((1/2,1/2)\) and \((1/3,2/3)\) show that neither report can do better. The two reports therefore permit exactly the same guarantees.</p>
+<p>Yet \(L\) is not a garbling of \(K\), while \(K\) is a garbling of \(L\). In Blackwell's sense \(L\) is strictly more informative. At an even prior it identifies the world with probability \(3/4\) rather than \(2/3\). No guarantee registers the difference.</p>
+<p>With three worlds the separation becomes strict. The reports</p>
+<div class="mathblock">\[
+K=\begin{pmatrix}1&amp;0\\1/4&amp;3/4\\0&amp;1\end{pmatrix},
+\qquad
+L=\begin{pmatrix}1/4&amp;3/4\\1&amp;0\\1&amp;0\end{pmatrix}
+\]</div>
+<p>are incomparable in Blackwell's sense, yet \(K\) guarantees at least as much as \(L\) for every task and strictly more for 28 of the 127 tasks on three worlds. The largest gap occurs when the actions are two overlapping pairs of worlds. \(K\) then succeeds surely, while no policy under \(L\) guarantees more than \(4/5\).</p>
+<p>The cause is binary success, not the worst-case quantifier. If a task may have arbitrary world-dependent payoffs and is still judged by its worst world, dominance again requires a garbling. That part is known in substance from work on maxmin valuation of experiments. The success-or-failure restriction removes the freedom to shift payoffs world by world, and the classical argument depends on that freedom.</p>
+<p>For the audit this matters directly. Chapter 1's deterministic preorder is correct as it stands: when either report is deterministic, the guarantee order coincides with Blackwell's, and for two deterministic reports both reduce to refinement of partitions. Extending that preorder to noisy sensors by Blackwell's order would be a mistake for tasks that must succeed in every world. An upgrade in Blackwell's sense can leave every guarantee unchanged, and a report that is not an upgrade can still guarantee more.</p>
+<h3 id="ch9-worked-example-paying-for-information-that-a-guarantee-cannot-use">Worked example: paying for information that a guarantee cannot use</h3>
+<p>A robot must choose between two corridors, one of which is blocked. Two sensors are offered. The first names the blocked corridor correctly with probability \(2/3\) in both layouts. The second is always right when the left corridor is blocked, but when the right corridor is blocked it answers at random. These are the reports \(K\) and \(L\) of the two-world example, with the first world meaning that the left corridor is blocked.</p>
+<p>The second sensor is more informative in Blackwell's sense. When the layouts are equally likely, it leads the robot to the open corridor with probability \(3/4\), against \(2/3\) for the first sensor. If the commission is expected throughput, the second sensor is the better purchase. If the commission is a guarantee that one policy reaches the open corridor with probability at least \(q\) in each layout, the sensors are equivalent. Both permit exactly the guarantees up to \(2/3\), and paying for the second buys nothing.</p>
+<p>As in Chapter 6's competing service specifications, the arithmetic is not in dispute. The success condition decides which calculation answers the question.</p>
+<h3 id="ch9-which-tests-a-comparison-needs">Which tests a comparison needs</h3>
+<p>A comparison of reports quantifies over all tasks, and many tasks are redundant. An action contained in another action can be deleted without lowering any guarantee. A task whose actions miss some world guarantees nothing, and a task with an action that succeeds in every world guarantees everything. What remains are the tasks in normal form: families of proper subsets of the worlds, none inside another, that together cover every world.</p>
+<p>For three worlds there are eight such tasks: identify the world; separate one world from the other two, in three ways; choose between two overlapping pairs, in three ways; and exclude one world, using all three pairs. None of the eight can be omitted. For each there are two reports that are ordered one way on the other seven tasks and the other way on it.</p>
+<p>From four worlds on, some tests are redundant, and the redundancy has a simple form. Suppose the worlds split into two groups and every action is a pair of choices, one inside each group, succeeding when the choice in the true world's group is right. A courier who must name one address in each of two districts is in this position. Whatever the other choice, success in the northern district depends only on the northern choice. The best guarantee for the combined task is then the smaller of the guarantees for its two parts, so a <strong>product task</strong> carries no information beyond its factors. In geometric terms its success polytope is a product.</p>
+<p>Products are the only redundant tests. For a task in normal form, call a set of worlds a minimal failure when no single action covers it but every smaller set is covered by some action. A task is a product exactly when its minimal failures split into two groups that share no world. Every task whose minimal failures are connected is indispensable: for each such task there are two reports that are ordered correctly on every other task and incorrectly on it. The smallest <strong>complete test family</strong>, the least number of tasks whose guarantees decide the comparison of every pair of reports, is therefore known exactly.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>worlds</th><th>tasks in normal form</th><th>products</th><th>smallest complete family</th></tr>
+</thead>
+<tbody>
+<tr><td>3</td><td>8</td><td>0</td><td>8</td></tr>
+<tr><td>4</td><td>113</td><td>3</td><td>110</td></tr>
+<tr><td>5</td><td>6893</td><td>65</td><td>6828</td></tr>
+<tr><td>6</td><td>7785061</td><td>1870</td><td>7783191</td></tr>
+</tbody>
+</table>
+</div>
+<p>The counts grow at the scale of the Dedekind numbers, which count the antichains of subsets of the worlds and grow far faster than any exponential.</p>
+<p>The construction behind the theorem is instructive. One report of the pair adds signals that are harmless for the target task, and for every task that covers at least what it covers, but costly for every other task. The comparison then becomes a question about the target's minimal failures alone. When those failures are connected, a spanning tree through them supplies a report at which the target's guarantee can be moved while every smaller family of failures lags behind.</p>
+<p>For benchmarks this gives the precise form of an insufficient test suite. A suite of binary-success tasks is complete for comparing interfaces under guarantees only if it contains every task that is not a product, up to the normalization above. A short suite can certify that one interface fails to dominate another. It cannot certify dominance in general.</p>
+<h3 id="ch9-deciding-the-comparison-is-hard">Deciding the comparison is hard</h3>
+<p>Blackwell's order is decided by a linear feasibility problem: search for a channel that turns one report into the other. The guarantee order is coarser, so one might expect it to be easier. It is not. Deciding whether one explicit report guarantees at least as much as another is coNP-complete: it is as hard as any problem whose negative answers have short, efficiently checkable certificates. This remains true when every probability is a fraction whose numerator and denominator are bounded by a polynomial in the number of worlds.</p>
+<p>A failure of dominance has a short certificate: one task, a policy for one report, and a least favorable distribution for the other, with a strict gap between the two values. This is again a blame certificate. Dominance itself has no certificate of polynomial size unless NP equals coNP.</p>
+<p>The hardness construction uses reports whose signals reveal edges of a graph. Each signal is possible in two worlds, the endpoints of an edge. The two reports share all edge signals and differ in one signal attached to a chosen vertex. The value of a task then depends on which edges it leaves uncovered, through the densest part of the uncovered graph. The one differing signal makes the difference positive exactly when the uncovered edges contain a clique of a prescribed size through the chosen vertex, and finding such a clique is a standard hard search problem. An earlier reduction, from subset sums on a star of worlds, needs large numbers; the clique reduction does not.</p>
+<p>Two consequences matter for the audit. Unless P equals NP, the question whether replacing one interface by another ever hurts a task that must succeed in every world has no efficient general answer, even when the replacement changes a single signal. And, again unless P equals NP, the worst loss from such a replacement cannot be approximated efficiently to within an additive error of order \(n^{-5}\), where \(n\) is the number of worlds. For a fixed and small number of worlds, by contrast, the finite test family above decides the comparison with a fixed number of linear programs.</p>
+<h3 id="ch9-graded-guarantees">Graded guarantees</h3>
+<p>A guarantee is itself a threshold. Say that \(K\) matches \(L\) at level \(t\) when every task that \(L\) permits with success probability \(t\) in every world is also permitted at \(t\) under \(K\). Below \(t=1/|W|\) every report matches every other, because randomizing over one covering action per world already guarantees \(1/|W|\) for every task that covers the worlds. At \(t=1\) only supports matter: \(K\) matches \(L\) exactly when every signal of \(K\) is possible only within the set of worlds of some single signal of \(L\).</p>
+<p>Between these ends the levels are not nested. An explicit pair on three worlds matches at every level up to \(1/2\), fails between \(1/2\) and \(9/10\), and matches again above \(9/10\). The guarantee order is the intersection of all the levels, and no fixed finite set of levels suffices for every pair.</p>
+<h3 id="ch9-what-this-chapter-establishes">What this chapter establishes</h3>
+<p>The results of this chapter are mathematics of the project, not restatements of the audit. Their evidence differs and is recorded separately.</p>
+<ul>
+<li>Checked in Lean (Chapter 10): the certificate inequality behind the minimax formula; that garbling implies dominance; that sure success depends only on signal supports; the two-world equivalence without garbling; the three-world gap of \(1\) against \(4/5\), with non-garbling; the reduction of a product task to its factors; the loss formula for two-world signals; and the key inequality of the subset-sum reduction with one of its exact certificates.</li>
+<li>Certified in exact rational arithmetic: the eight three-world tests and their independence, and witnesses for every indispensable test on four and five worlds.</li>
+<li>Proved in prose and checked by independent referees and computation: that products are the only redundant tests for every number of worlds, the value levels, and both hardness theorems.</li>
+</ul>
+<p>The literature search behind this chapter found no earlier characterization of this order, of its smallest complete test families, or of its complexity. That search did not include MathSciNet or zbMATH, so no priority is claimed. Proofs, certificates, and referee reports are kept in the repository under <code>book/research/</code>.</p>
+</section>
+<section class="chapter" id="ch10" aria-labelledby="ch10-h">
+<h2 id="ch10-h"><span class="chaplabel">Chapter 10</span>What is machine checked</h2>
+<p>The fifteenth edition adds a formal layer for Chapter 9. The module <code>WorstCaseSuccess</code> checks the certificate inequality for guaranteed success, that garbling implies dominance, the support characterization of sure success, and the two- and three-world examples with their non-garbling proofs. The module <code>WorstCaseSuccessExtended</code> checks monotonicity under enlarged actions, the reduction of a product task to its factors, the loss formula for signals possible in two worlds, and the arithmetic core and one exact certificate of the subset-sum reduction. The general theorems of Chapter 9, that product tasks are the only redundant tests and that the comparison is coNP-complete, are proved in prose and checked by exact certificates and independent referees. They are not claimed as Lean results.</p>
+<p>The fourteenth edition revised the interpretation and application of the existing formal core. Its parcel counterexample, marked-candidate discovery bound, overlapping-obstacle table, and average-versus-deadline example are prose arguments. No new Lean verification is claimed for them. The success profile convention specializes the existing region-order construction; the adequacy of an application's success representation remains an obligation.</p>
 <p>The primary Lean companion checks the algebraic core with the repository-pinned Lean 4.33.0-rc1 toolchain and the Mathlib revision recorded in <code>lake-manifest.json</code>. Independent Aristotle jobs use an isolated Lean and Mathlib 4.28.0 project. The results used by the argument are summarized here.</p>
 <div class="table-wrap">
 <table>
@@ -1393,6 +1484,7 @@ Q_t:\quad\text{find }x\text{ such that }tx=1.
 </thead>
 <tbody>
 <tr><td>information refinement</td><td>factorization shrinks compatibility classes and enlarges robust action sets; a quotient can lose a decision-critical distinction</td><td>deterministic factorization</td></tr>
+<tr><td>noisy interfaces</td><td>the certificate inequality for guarantees; garbling implies dominance; sure success depends only on supports; two-world equivalence without garbling; the three-world gap with non-garbling; product tasks reduce to their factors; the loss formula for two-world signals; the key inequality and one certificate of the subset-sum reduction</td><td>finite experiments and the explicit examples of Chapter 9; its general theorems are proved in prose</td></tr>
 <tr><td>feedback and reconstruction</td><td>scalar accumulation, scalar Gaussian variance algebra, robust recurrence tubes, switching bounds, and residual margins</td><td>external information budgets and noise models</td></tr>
 <tr><td>action</td><td>finite-horizon reachability, barrier witnesses, and backed shortcuts</td><td>shortcuts backed by admitted transitions</td></tr>
 <tr><td>behavior</td><td>interconnection, hiding, safety, raw function gluing, an admissibility counterexample, and coordinate invariance</td><td>declared trajectory spaces and interfaces</td></tr>
@@ -1405,7 +1497,7 @@ Q_t:\quad\text{find }x\text{ such that }tx=1.
 </tbody>
 </table>
 </div>
-<h3 id="ch9-decision-bearing-benchmark-support">Decision-bearing benchmark support</h3>
+<h3 id="ch10-decision-bearing-benchmark-support">Decision-bearing benchmark support</h3>
 <p>For benchmark comparisons, one useful diagnostic is <strong>decision-bearing support</strong>. Let \(B\) be a nonempty finite benchmark, let \(A\) be its finite candidate type, and let \(Y_i(a)\) be the measured outcome of candidate \(a\). Define</p>
 <div class="mathblock">\[
 D=\{i\in B:\exists a,b\in A,\ Y_i(a)\ne Y_i(b)\},
@@ -1413,7 +1505,7 @@ D=\{i\in B:\exists a,b\in A,\ Y_i(a)\ne Y_i(b)\},
 \rho_{\mathrm{dec}}=\frac{|D|}{|B|}.
 \]</div>
 <p>For any two selectors \(s,t\), every instance on which \(Y_i(s(i))\ne Y_i(t(i))\) lies in \(D\). Consequently the fraction of benchmark instances on which their measured outcomes differ is at most \(\rho_{\mathrm{dec}}\). This cardinality theorem does not bound an arbitrary weighted or unbounded evaluation metric. It says exactly that non-decision-bearing instances cannot distinguish two selectors by their measured candidate outcomes. A benchmark can therefore contain many labeled examples while containing few actual selection decisions. Any empirical estimate of \(\rho_{\mathrm{dec}}\) still owes its dataset, sampling rule, candidate construction, outcome protocol, and analysis code; kernel verification supplies none of those things.</p>
-<h3 id="ch9-what-the-new-calculations-add">What the new calculations add</h3>
+<h3 id="ch10-what-the-new-calculations-add">What the new calculations add</h3>
 <p><code>ModelStability.lean</code> proves that disagreements between selectors' measured outcomes occur only on decision-bearing benchmark instances. This is a finite, unweighted cardinality bound. The same module gives total extended proof costs, the gap and local-variation laws, stability at the supremum radius, budget monotonicity for available mechanisms, and their sound proof transport. Its label counterexample separates selected methods from available methods.</p>
 <p><code>WorkedExamples.lean</code> checks the forecast losses, the optimal robust loss of \(1/3\), both displayed deployment regions, the simulator preimage and its strict excess over the hardware region, the soundness of the two pivot recipes, their costs and availability conditions, and the singular equation's costs and infinite gap. It also checks a safety counterexample: a behavior containing all generated safe-start runs may contain other unsafe runs. That is why Chapter 4's equivalence uses exactly the generated behavior.</p>
 <p>The available-set radius calculations for rational parameters and the density argument for the singular family's neighborhood supremum are proved in the prose, not separately encoded in this module. The elementary forecast example is formalized; a general theory of reactive strategies or performative learning is not. The structural signatures, coherent claim translations, and individuation hierarchy of Chapter 6 likewise remain mathematical prose.</p>
@@ -1424,10 +1516,11 @@ D=\{i\in B:\exists a,b\in A,\ Y_i(a)\ne Y_i(b)\},
 <h2 id="notes-h"><span class="chaplabel">Notes</span>Notes and sources</h2>
 <p>This edition uses claim-level links where a named theorem or established framework enters the argument. The bibliography is selective rather than exhaustive, but it now distinguishes foundations, neighboring frameworks, and the manuscript's own elementary deductions.</p>
 <p>The information chapter draws on Shannon's mutual information and rate-distortion theory, Blackwell's comparison of experiments, and Massey's directed information. The displayed feedback inequality is a chain-rule and data-processing consequence under the manuscript's explicit random-tape and policy assumptions; it is not quoted as a separate theorem from those papers.</p>
+<p>Chapter 9 compares experiments in the tradition of Blackwell and of Torgersen's comparison of statistical experiments, under a different quantifier. That arbitrary payoffs restore Blackwell's order is known in substance from the maxmin literature, for instance Çelen and Li and Zhou. The guarantee order is also incomparable with Rosenthal's prior-free order and with the linear-Blackwell order, the second separation using an example of Bertschinger and Rauh. The hardness reductions use SUBSET-SUM and CLIQUE from Karp's list and the densest-subgraph linear program of Charikar. The chapter's theorems are the project's own; proofs, exact certificates, and independent referee reports are in the repository under <code>book/research/</code>.</p>
 <p>The control chapter uses Kalman's linear rank test and the Hermann-Krener local weak-observability condition. The robust scalar recurrence and the \(2\rho\) residual-separation bounds are proved directly in the text. Their interpretation is situated against switched-system and model-based fault-diagnosis literature.</p>
 <p>The behavioral and abstraction chapters use Willems's trajectory-based system view, simulation proof methods, viability theory, abstract interpretation in the sense of <a href="https://doi.org/10.1145/512950.512973">Cousot and Cousot (1977)</a>, state abstraction in the sense of <a href="https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/camera-ready-9.pdf">Li, Walsh, and Littman (2006)</a>, and a minimal sheaf-gluing observation. Exact finite-path lifting in the manuscript is an elementary theorem under stronger hypotheses than most approximate, probabilistic, or temporal-logic abstraction results.</p>
 <p>Chapter 6 distinguishes the task situation, its encounter specification, and its performance representation. It defends objective constraints relative to specified ends while presenting their interpretation as dispositions as a metaphysical conjecture. Mumford and Vetter motivate that interpretation; their theories are not consequences of the attainable-region construction. Fine motivates the distinction between grounding and entailment. The overlapping-obstacle example explains why a null intervention can conceal a restriction's conditional contribution without identifying intervention with metaphysical ground. The disputed service specification separates empirical questions from choices about ends and acceptable consequences.</p>
-<p>The fourteenth edition also distinguishes certificate cost from discovery through a deterministic marked-candidate query model. The lower bound follows from an adversary answering no until the final candidate, together with the requirement of an affirmative response as the certificate. No claim about unrestricted mathematical creativity follows. These new examples and the philosophical argument are given in prose. The signature and claim-translation framework is likewise prose; the earlier Lean results remain separately identified in Chapter 9.</p>
+<p>The fourteenth edition also distinguishes certificate cost from discovery through a deterministic marked-candidate query model. The lower bound follows from an adversary answering no until the final candidate, together with the requirement of an affirmative response as the certificate. No claim about unrestricted mathematical creativity follows. These new examples and the philosophical argument are given in prose. The signature and claim-translation framework is likewise prose; the earlier Lean results remain separately identified in Chapter 10.</p>
 <p>Chapter 7 connects deployment feedback to performative prediction and adaptive comparison to policy regret. Its two-law calculation is an original elementary illustration, not an empirical model or a claim of priority for those frameworks. Chapter 8's algebraic families similarly test distinctions in the certificate model; they do not establish a new complexity lower bound.</p>
 <p>Throughout, the book separates established ingredients from the proposal. Pareto regions, co-design, resource preorders, reducibility degrees, indexed posets, and fibrations are established theories. The manuscript proposes an encounter audit in which the fibred order implements attainable-region comparison, licensed transport, and the search for stable claims. It does not claim mathematical priority for the component constructions. Nor does it infer semantic encounter alignment from a performance map.</p>
 </section>
@@ -1449,10 +1542,14 @@ D=\{i\in B:\exists a,b\in A,\ Y_i(a)\ne Y_i(b)\},
 <dd>The least, over admissible paths, of the greatest drop below the starting objective value. It is \(+\infty\) when no path exists.</dd>
 <dt>Behavioral system</dt>
 <dd>A time domain, signal space, and set of admitted trajectories. Interconnection enforces shared constraints; hiding removes selected signals.</dd>
+<dt>Blame certificate</dt>
+<dd>A policy and a least favorable distribution over worlds with equal values for one task and one report. The policy shows a guarantee the report permits; the distribution shows that no policy using the report can exceed it. A deployed policy below that value is at fault, and the remaining gap belongs to the report.</dd>
 <dt>Claim-relative equivalence</dt>
 <dd>Coherent translations in both directions preserve and reflect all propositions in the declared encounter-indexed claim languages, with round trips semantically equivalent to identity. Opposing directed transports alone do not establish it.</dd>
 <dt>Comparison class</dt>
 <dd>A declared collection of licensed encounter transformations across which a claim is intended to remain stable. Its independently justified relevance and breadth determine the demonstrated scope of an invariant. Empirical warrant requires separate evidence.</dd>
+<dt>Complete test family</dt>
+<dd>A family of tasks whose guarantees decide the comparison of every pair of reports. For guaranteed success the smallest complete family consists of the tasks in normal form that are not product tasks.</dd>
 <dt>Contraction margin</dt>
 <dd>For \(e_{t+1}\le(q_0+\mu)e_t+d\), the gap \(1-q_0-\mu\) that supports the geometric error certificate.</dd>
 <dt>Coordinate change</dt>
@@ -1465,6 +1562,8 @@ D=\{i\in B:\exists a,b\in A,\ Y_i(a)\ne Y_i(b)\},
 <dd>Decay of state ambiguity left unresolved by the admitted output history. Practical and robust versions allow specified residual tubes.</dd>
 <dt>Directed claim transport</dt>
 <dd>A licensed one-way claim translation preserving selected inferences or successful realizations without requiring reflection or an inverse. Identity transports and coherent composition make such witnesses composable across encounter chains.</dd>
+<dt>Discovery cost</dt>
+<dd>The cost of a specified search or learning procedure obtaining a usable method or certificate from its declared initial information. It includes acquisition rather than merely use of a supplied artifact, with instance and environment quantifiers fixed in advance.</dd>
 <dt>Distortion</dt>
 <dd>A declared reconstruction loss \(d(x,\widehat x)\), often averaged under a source distribution.</dd>
 <dt>Encounter</dt>
@@ -1475,10 +1574,10 @@ D=\{i\in B:\exists a,b\in A,\ Y_i(a)\ne Y_i(b)\},
 <dd>A transition rule that is itself part of the state and can be changed by admitted actions, so that an action alters the semantics of later actions.</dd>
 <dt>Error tube</dt>
 <dd>A certified set containing estimation error under stated disturbance and mismatch bounds.</dd>
-<dt>Extended cost gap</dt>
-<dd>For extended nonnegative costs, the supremum of the two truncated differences. It is symmetric, separates unequal costs, and assigns zero rather than an undefined expression to infinity versus infinity.</dd>
 <dt>Experiment class</dt>
 <dd>The passive and active procedures quantified over when comparing states or models.</dd>
+<dt>Extended cost gap</dt>
+<dd>For extended nonnegative costs, the supremum of the two truncated differences. It is symmetric, separates unequal costs, and assigns zero rather than an undefined expression to infinity versus infinity.</dd>
 <dt>Extension</dt>
 <dd>Addition of a sensor, actuator, predicate, state coordinate, oracle, axiom, primitive, or resource that changes the admitted realization structure. An embedding of the old encounter does not make the extension a presentation equivalence.</dd>
 <dt>Fault tolerance</dt>
@@ -1489,6 +1588,8 @@ D=\{i\in B:\exists a,b\in A,\ Y_i(a)\ne Y_i(b)\},
 <dd>Context-specific performance-region posets reindexed by preimage after encounter alignment has licensed the comparison. Ambient specifications transport through a performance map; realized classes additionally require preimage closure or encounter transport.</dd>
 <dt>Forward simulation</dt>
 <dd>A map sending each concrete step to a valid abstract step and therefore each concrete path to an abstract path.</dd>
+<dt>Guarantee order</dt>
+<dd>The comparison of noisy reports in which one report is at least as good as another when every task with binary success can be guaranteed at least as well in every world. It is coarser than Blackwell&#x27;s garbling order, coincides with it when either report is deterministic, and is coNP-complete to decide.</dd>
 <dt>Hardness ground</dt>
 <dd>A fact about the problem-object, environment, interfaces, admitted realizations, resources, or their relations that helps explain an encounter&#x27;s modal resistance. Grounds are not identical to the hardness they ground.</dd>
 <dt>Information boundary</dt>
@@ -1517,8 +1618,12 @@ D=\{i\in B:\exists a,b\in A,\ Y_i(a)\ne Y_i(b)\},
 <dd>Comparison of successful attainable regions under a fixed task and resource convention. Full performance regions may support graded comparisons but cannot determine unrecorded semantic success. The relation is generally partial and its application requires justified encounter representations.</dd>
 <dt>Operative representation</dt>
 <dd>A causal state carrying selected consequences of past interaction into later inference or action.</dd>
+<dt>Overlapping obstacles</dt>
+<dd>Restrictions that separately obstruct success in appropriate contrasts and can conceal one another&#x27;s effects. Removing one without changing the outcome does not establish its irrelevance.</dd>
 <dt>Presentation equivalence</dt>
 <dd>Isomorphism of two encounters&#x27; reducts to a fixed structural signature. Its witnesses have identity, inverse, and composition laws; they preserve only the structures retained by the signature.</dd>
+<dt>Product task</dt>
+<dd>A task whose worlds split into two groups so that each action is a pair of choices, one within each group. Its best guarantee is the smaller of the guarantees for its two parts, so it is redundant in every comparison of reports.</dd>
 <dt>Proof cost</dt>
 <dd>The infimum extended-nonnegative cost of the admitted proofs of a target. An empty admitted-proof type has cost infinity. The definition begins after the proof language and cost model have been chosen.</dd>
 <dt>Rate-distortion function</dt>
@@ -1541,14 +1646,10 @@ D=\{i\in B:\exists a,b\in A,\ Y_i(a)\ne Y_i(b)\},
 <dd>A proposed explanation of modal constraints in terms of object structure and encounter conditions. A stable bound establishes its declared scope; locating the ground additionally requires an argument connecting the structure to that bound.</dd>
 <dt>Successful profile</dt>
 <dd>The performance image of the successful admissible realizations. Its emptiness records impossibility under the modal base; its frontier records the costs and tradeoffs conditional on success.</dd>
-<dt>Task-relevant information</dt>
-<dd>Information that reduces uncertainty under the loss or decision being studied.</dd>
-<dt>Discovery cost</dt>
-<dd>The cost of a specified search or learning procedure obtaining a usable method or certificate from its declared initial information. It includes acquisition rather than merely use of a supplied artifact, with instance and environment quantifiers fixed in advance.</dd>
 <dt>Task situation</dt>
 <dd>A system or mathematical object considered in relation to an end and conditions of access and action. An encounter specification represents this situation, and a performance region represents selected aspects of the specification.</dd>
-<dt>Overlapping obstacles</dt>
-<dd>Restrictions that separately obstruct success in appropriate contrasts and can conceal one another&#x27;s effects. Removing one without changing the outcome does not establish its irrelevance.</dd>
+<dt>Task-relevant information</dt>
+<dd>Information that reduces uncertainty under the loss or decision being studied.</dd>
 </dl>
 </section>
 <section class="chapter" id="references" aria-labelledby="references-h">
@@ -1559,11 +1660,14 @@ D=\{i\in B:\exists a,b\in A,\ Y_i(a)\ne Y_i(b)\},
 <li>R. Alur, T. A. Henzinger, G. Lafferriere, and G. J. Pappas, <a href="https://doi.org/10.1109/5.871304">"Discrete Abstractions of Hybrid Systems,"</a> <em>Proceedings of the IEEE</em> 88(7), 2000.</li>
 <li>J.-P. Aubin, <a href="https://doi.org/10.1007/978-0-8176-4910-4"><em>Viability Theory</em></a>, Birkhäuser, 1991.</li>
 <li>J. Bénabou, <a href="https://doi.org/10.2307/2273784">"Fibered Categories and the Foundations of Naive Category Theory,"</a> <em>Journal of Symbolic Logic</em> 50(1), 1985.</li>
+<li>N. Bertschinger and J. Rauh, <a href="https://arxiv.org/abs/1401.3146">"The Blackwell Relation Defines No Lattice,"</a> IEEE International Symposium on Information Theory, 2014.</li>
 <li>D. Blackwell, <a href="https://doi.org/10.1214/aoms/1177729032">"Equivalent Comparisons of Experiments,"</a> <em>Annals of Mathematical Statistics</em> 24(2), 1953.</li>
 <li>M. Blum, <a href="https://doi.org/10.1145/321386.321395">"A Machine-Independent Theory of the Complexity of Recursive Functions,"</a> <em>Journal of the ACM</em> 14(2), 1967.</li>
 <li>V. Brattka, G. Gherardi, and A. Pauly, <a href="https://arxiv.org/abs/1707.03202">"Weihrauch Complexity in Computable Analysis,"</a> in <em>Handbook of Computability and Complexity in Analysis</em>, 2021.</li>
+<li>B. Çelen, <a href="https://doi.org/10.1016/j.jmateco.2012.07.005">"Informativeness of Experiments for MEU,"</a> <em>Journal of Mathematical Economics</em> 48(6), 2012.</li>
 <li>A. Censi, <a href="https://arxiv.org/abs/1512.08055">"A Mathematical Theory of Co-Design,"</a> 2016.</li>
 <li>A. Censi, <a href="https://arxiv.org/abs/1609.03103">"Uncertainty in Monotone Co-Design Problems,"</a> 2016.</li>
+<li>M. Charikar, <a href="https://doi.org/10.1007/3-540-44436-X_10">"Greedy Approximation Algorithms for Finding Dense Components in a Graph,"</a> APPROX 2000, Lecture Notes in Computer Science 1913, 2000.</li>
 <li>B. Coecke, T. Fritz, and R. W. Spekkens, <a href="https://doi.org/10.1016/j.ic.2016.02.008">"A Mathematical Theory of Resources,"</a> <em>Information and Computation</em> 250, 2016.</li>
 <li>P. Cousot and R. Cousot, <a href="https://doi.org/10.1145/512950.512973">"Abstract Interpretation: A Unified Lattice Model for Static Analysis of Programs by Construction or Approximation of Fixpoints,"</a> <em>POPL</em>, 1977.</li>
 <li>K. Fine, <a href="https://doi.org/10.1017/CBO9781139149136.002">"Guide to Ground,"</a> in <em>Metaphysical Grounding: Understanding the Structure of Reality</em>, Cambridge University Press, 2012.</li>
@@ -1573,6 +1677,8 @@ D=\{i\in B:\exists a,b\in A,\ Y_i(a)\ne Y_i(b)\},
 <ul class="bib">
 <li>B. Jacobs, <a href="https://www.cs.ru.nl/B.Jacobs/CLT/bookinfo.html"><em>Categorical Logic and Type Theory</em></a>, Elsevier, 1999.</li>
 <li>R. E. Kalman, <a href="https://www.control.utoronto.ca/~broucke/ece557f/kalman.pdf">"On the General Theory of Control Systems,"</a> <em>Proceedings of the First IFAC Congress</em>, 1960.</li>
+<li>R. M. Karp, <a href="https://doi.org/10.1007/978-1-4684-2001-2_9">"Reducibility among Combinatorial Problems,"</a> in <em>Complexity of Computer Computations</em>, Plenum, 1972.</li>
+<li>J. Li and J. Zhou, <a href="https://doi.org/10.1016/j.geb.2016.01.009">"Blackwell's Informativeness Ranking with Uncertainty-Averse Preferences,"</a> <em>Games and Economic Behavior</em> 96, 2016.</li>
 <li>L. Li, T. J. Walsh, and M. L. Littman, <a href="https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/camera-ready-9.pdf">"Towards a Unified Theory of State Abstraction for MDPs,"</a> ISAIM, 2006.</li>
 <li>D. Liberzon and A. S. Morse, <a href="https://doi.org/10.1109/37.793443">"Basic Problems in Stability and Design of Switched Systems,"</a> <em>IEEE Control Systems Magazine</em> 19(5), 1999.</li>
 <li>N. Lynch and F. Vaandrager, <a href="https://doi.org/10.1006/inco.1995.1134">"Forward and Backward Simulations, Part I: Untimed Systems,"</a> <em>Information and Computation</em> 121(2), 1995.</li>
@@ -1581,10 +1687,12 @@ D=\{i\in B:\exists a,b\in A,\ Y_i(a)\ne Y_i(b)\},
 <li>J. L. Massey, <a href="https://www.isiweb.ee.ethz.ch/archive/massey_pub/pdf/BI532.pdf">"Causality, Feedback and Directed Information,"</a> ISITA, 1990.</li>
 <li>S. Mumford, <a href="https://doi.org/10.1093/acprof:oso/9780199259823.001.0001"><em>Dispositions</em></a>, Oxford University Press, 2003.</li>
 <li>A. Nerode, <a href="https://doi.org/10.1090/S0002-9939-1958-0135681-9">"Linear Automaton Transformations,"</a> <em>Proceedings of the AMS</em> 9, 1958.</li>
+<li>M. Rosenthal, <a href="https://arxiv.org/abs/2510.08709">"Prior-Free Blackwell,"</a> 2025.</li>
 <li>P. Schultz, D. I. Spivak, and C. Vasilakopoulou, <a href="https://doi.org/10.1007/s10485-019-09565-x">"Dynamical Systems and Sheaves,"</a> <em>Applied Categorical Structures</em> 28, 2020.</li>
 <li>C. E. Shannon, <a href="https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf">"A Mathematical Theory of Communication,"</a> <em>Bell System Technical Journal</em> 27, 1948.</li>
 <li>C. E. Shannon, <a href="https://www.mast.queensu.ca/~math474/shannon59.pdf">"Coding Theorems for a Discrete Source with a Fidelity Criterion,"</a> IRE National Convention Record 7(4), 1959.</li>
 <li>A. Sorbi, <a href="https://doi.org/10.1017/CBO9780511629167.015">"The Medvedev Lattice of Degrees of Difficulty,"</a> in <em>Computability, Enumerability, Unsolvability</em>, Cambridge University Press, 1996.</li>
+<li>E. Torgersen, <a href="https://doi.org/10.1017/CBO9780511666353"><em>Comparison of Statistical Experiments</em></a>, Cambridge University Press, 1991.</li>
 <li>B. Vetter, <a href="https://doi.org/10.1093/acprof:oso/9780198714316.001.0001"><em>Potentiality: From Dispositions to Modality</em></a>, Oxford University Press, 2015.</li>
 <li>V. Venkatasubramanian, R. Rengaswamy, K. Yin, and S. N. Kavuri, <a href="https://doi.org/10.1016/S0098-1354%2802%2900160-6">"A Review of Process Fault Detection and Diagnosis, Part I: Quantitative Model-Based Methods,"</a> <em>Computers &amp; Chemical Engineering</em> 27(3), 2003.</li>
 <li>J. C. Willems, <a href="https://doi.org/10.1109/MCS.2007.906923">"The Behavioral Approach to Open and Interconnected Systems,"</a> <em>IEEE Control Systems Magazine</em> 27(6), 2007.</li>
@@ -1594,9 +1702,9 @@ D=\{i\in B:\exists a,b\in A,\ Y_i(a)\ne Y_i(b)\},
 <h2 id="formal-companion-h"><span class="chaplabel">Companion</span>Formal companion</h2>
 <p>The self-contained Lean source is under <code>LeanTest/HardProblems/</code>, with <code>LeanTest/HardProblems.lean</code> as the import root. The repository pins Lean 4.33.0-rc1 and records the exact Mathlib revision in <code>lake-manifest.json</code>. Fetch that cache with <code>lake exe cache get</code>, then check the complete development with <code>lake build</code>.</p>
 <p>The independent prover workspace under <code>aristotle/</code> pins Lean and Mathlib 4.28.0. Install the optional CLI with <code>uv tool install aristotlelib</code>; a job can then be submitted with <code>aristotle submit</code> and <code>--project-dir aristotle</code>. No API credential is stored in this book or its generated HTML.</p>
-<p>The HTML edition presents the eight established proof groups used by the earlier argument first and labels six additional explorations as peripheral. All fourteen historical groups are included in full as collapsible Lean source. The V14 HTML retains the complete <code>LeanTest/HardProblems/ModelStability.lean</code> and <code>LeanTest/HardProblems/WorkedExamples.lean</code> modules, both imported by the root. The book, glossary, and these sixteen source disclosures travel in one HTML file. Equation typesetting loads MathJax from a CDN; compiling the Lean development requires the pinned dependencies.</p>
+<p>The HTML edition presents the eight established proof groups used by the earlier argument first and labels six additional explorations as peripheral. All fourteen historical groups are included in full as collapsible Lean source. The V15 HTML retains the complete <code>LeanTest/HardProblems/ModelStability.lean</code> and <code>LeanTest/HardProblems/WorkedExamples.lean</code> modules and adds <code>LeanTest/HardProblems/WorstCaseSuccess.lean</code> and <code>LeanTest/HardProblems/WorstCaseSuccessExtended.lean</code>, all imported by the root. The book, glossary, and these eighteen source disclosures travel in one HTML file. Equation typesetting loads MathJax from a CDN; compiling the Lean development requires the pinned dependencies.</p>
 
-<div id="v14-proof-catalog">
+<div id="v15-proof-catalog">
 <h3>Collapsed Lean source</h3>
 <p>The proof groups used by the machine-checked chapter appear first. Groups marked peripheral are retained as formal experiments outside the narrative. Every declaration below is included in full.</p>
 <details class="lean"><summary>deterministic information preorder, budgets, and scalar reconstruction (FeedbackBounds.lean, InformationBudget.lean, InformationOrder.lean, SystemsTheory.lean)<a class="runlean" href="https://live.lean-lang.org/#project=MathlibDemo&url=https%3A%2F%2F4st.space%2Fhard-problems%2Fproofs%2F01-deterministic-information-preorder-budgets-and-scalar-reconstruc-informationorder.lean" target="_blank" rel="noopener" title="Open this proof in the Lean 4 web editor, which elaborates it against the latest mathlib. The companion is pinned to an older toolchain, so a failure there can be version drift rather than a broken proof.">run</a> <a class="runlean" href="https://live.lean-lang.org/#project=MathlibDemo&url=https%3A%2F%2F4st.space%2Fhard-problems%2Fproofs%2F01-deterministic-information-preorder-budgets-and-scalar-reconstruc-systemstheory.lean" target="_blank" rel="noopener" title="Open this proof in the Lean 4 web editor, which elaborates it against the latest mathlib. The companion is pinned to an older toolchain, so a failure there can be version drift rather than a broken proof.">run</a> <a class="runlean" href="https://live.lean-lang.org/#project=MathlibDemo&url=https%3A%2F%2F4st.space%2Fhard-problems%2Fproofs%2F01-deterministic-information-preorder-budgets-and-scalar-reconstruc-informationbudget.lean" target="_blank" rel="noopener" title="Open this proof in the Lean 4 web editor, which elaborates it against the latest mathlib. The companion is pinned to an older toolchain, so a failure there can be version drift rather than a broken proof.">run</a> <a class="runlean" href="https://live.lean-lang.org/#project=MathlibDemo&url=https%3A%2F%2F4st.space%2Fhard-problems%2Fproofs%2F01-deterministic-information-preorder-budgets-and-scalar-reconstruc-feedbackbounds.lean" target="_blank" rel="noopener" title="Open this proof in the Lean 4 web editor, which elaborates it against the latest mathlib. The companion is pinned to an older toolchain, so a failure there can be version drift rather than a broken proof.">run</a></summary><p class="lean-declarations">HardProblems.InformationOrder.Indist, HardProblems.InformationOrder.indist_equivalence, HardProblems.InformationOrder.ExperimentRefines, HardProblems.InformationOrder.experimentRefines_refl, HardProblems.InformationOrder.experimentRefines_trans, HardProblems.InformationOrder.ExperimentRefines.indist, HardProblems.InformationOrder.RobustActions, HardProblems.InformationOrder.ExperimentRefines.robustActions_mono, HardProblems.InformationOrder.indist_iff_of_mutual_refinement, HardProblems.InformationOrder.robustActions_eq_of_mutual_refinement, HardProblems.InformationOrder.quotient_strict_decision_loss, HardProblems.statistic_based_rule_fails&#x27;, HardProblems.InformationBudget.accumulated_le_initial_add_rounds_mul, HardProblems.InformationBudget.required_excess_le_rounds_mul, HardProblems.InformationBudget.required_excess_div_capacity_le_rounds, HardProblems.InformationBudget.required_rounds_ceiling_le, HardProblems.ScalarGaussian.posteriorVariance, HardProblems.ScalarGaussian.posteriorVariance_pos, HardProblems.ScalarGaussian.target_accuracy_requires_observations, HardProblems.ScalarGaussian.target_accuracy_nontrivial_bound</p><pre><code>-- LeanTest/HardProblems/InformationOrder.lean
@@ -5283,6 +5391,1683 @@ theorem safety_needs_exact_generated_behavior :
   cases hfalse
 
 end HardProblems.WorkedExamples
+</code></pre></details>
+<details class="lean"><summary>Additional formal layer: WorstCaseSuccess.lean</summary><p class="lean-declarations">LeanTest/HardProblems/WorstCaseSuccess.lean</p><pre><code>import Mathlib
+
+/-!
+# Worst-case success: a machine-checked certificate layer
+
+This module is part of the book companion (fifteenth edition). It began as
+a standalone research artifact for the &quot;Operational Hardness&quot; programme
+(`book/research/hard-problems-research-direction.md`,
+`book/research/hardness-project-record.md`) and is Milestone 3 of that
+programme&#x27;s Track 1: a Lean formalization of the core object of worst-case
+success comparison, together with the two headline examples of the
+two-world non-garbling separation and the three-world strict separation.
+
+It is imported from `LeanTest/HardProblems.lean`. It does not depend on any
+other module of the book&#x27;s companion.
+
+## What is proved
+
+* The core objects: experiments as row-stochastic matrices (`Experiment`,
+  `IsExperiment`), success relations as `Finset (Finset (Fin n))`, randomized
+  policies (`IsPolicy`), worldwise success (`worldSuccess`), the guarantee
+  relation (`Guarantees`), the Bayes bound (`bayesBound`), and the dominance
+  order (`Dominates`).
+* `weak_duality`: for every policy and every prior, the guaranteed value is
+  at most the Bayes bound at that prior. This is the soundness half of the
+  minimax equality `val = min_pi B(pi, S)`; the matching existence of an
+  optimal policy/prior pair (strong duality via linear programming, or the
+  minimax theorem) is *not* formalized here, only used through explicit
+  witnesses in the examples below.
+* `garbling_dominates`: if `L = K * M` for a row-stochastic `M` then `K`
+  dominates `L` (Blackwell sufficiency, easy direction), for arbitrary
+  `n`, `m`, `m&#x27;`.
+* Normalization lemmas for arbitrary `n`: a relation that fails to cover a
+  world guarantees no positive success (`not_covers_guarantees_nonpos`), and
+  a relation containing the full world set guarantees exactly probability
+  one is achievable (`guarantees_one_of_univ_mem`), together with the
+  elementary bound `worldSuccess_le_one` and downward closure of
+  `Guarantees` in the target level `t` (`Guarantees.anti`).
+* `guarantees_one_iff_possibilistic`: for arbitrary `n`, `Guarantees K S 1`
+  holds iff every signal that occurs with positive probability somewhere has
+  its full support contained in some action of `S`. Both directions are
+  proved.
+* The two-world example: `K2 = [[2/3,1/3],[1/3,2/3]]`,
+  `L2 = [[1,0],[1/2,1/2]]`. `Dominates K2 L2` and `Dominates L2 K2` are
+  proved **restricted to genuine success relations**, i.e. `S` whose members
+  are all nonempty (matching the standing definition of a success relation
+  as *&quot;a nonempty family of nonempty subsets&quot;* used throughout the research
+  record; the fully unrestricted `Dominates` statement, which additionally
+  allows the empty set as an inert member of `S`, is not formalized).
+  `L2` is shown not to be `K2 * M` for any row-stochastic `M`.
+* The three-world strict separation: `K3 = [[1,0],[1/4,3/4],[0,1]]`,
+  `L3 = [[1/4,3/4],[1,0],[1,0]]`. `K3` guarantees `1` on
+  `S = {{0,1},{1,2}}`; `L3` cannot guarantee more than `4/5` there, certified
+  by the explicit prior `(4/5, 0, 1/5)`; `L3` is not `K3 * M` for any
+  row-stochastic `M`.
+
+## What is not proved
+
+The full `Dominates K3 L3` via the eight-test reduction for three worlds
+(`hard-problems-research-direction.md`, Milestone 3 suggestion 6, &quot;if time
+permits&quot;) is **not attempted** here: it needs a `decide`-based enumeration
+over `Finset (Finset (Fin 3))` together with a general monotonicity lemma
+for covering refinements, and the eight numeric values per experiment from
+`book/research/wcs/paper_certificates.json`. The general monotonicity
+normalization lemma (every action of `S` contained in some action of `S&#x27;`
+implies `Guarantees K S t → Guarantees K S&#x27; t`, item 3 of the milestone
+suggestion, general `n`) is likewise **not attempted**; the two-world
+example only needs the two easier normalization lemmas above plus a direct
+case analysis specific to `Fin 2`, so it was not required and was dropped to
+keep the rest of the module solid. Strong duality (existence of an optimal
+policy/prior pair, i.e. that `val_K(S) = min_pi B(pi,S)` is *attained* on
+both sides) is not proved in general; only the explicit witnesses used in
+the two examples are checked.
+
+All numeric certificates below are stated over `ℝ` with literal rational
+constants; Lean&#x27;s `norm_num` verifies the resulting equalities and
+inequalities exactly (no floating point is used anywhere in this file).
+-/
+
+open Finset
+
+namespace HardProblems.WorstCaseSuccess
+
+/-- A finite experiment with `n` worlds and `m` signals is a row-stochastic
+matrix: `K w o` is the probability of observing signal `o` in world `w`. -/
+abbrev Experiment (n m : ℕ) := Matrix (Fin n) (Fin m) ℝ
+
+/-- `K` is a genuine experiment: nonnegative entries, each row a
+probability distribution over signals. -/
+def IsExperiment {n m : ℕ} (K : Experiment n m) : Prop :=
+  (∀ w o, 0 ≤ K w o) ∧ ∀ w, ∑ o, K w o = 1
+
+/-- `pi` is a prior distribution over worlds. -/
+def IsPrior {n : ℕ} (pi : Fin n → ℝ) : Prop :=
+  (∀ w, 0 ≤ pi w) ∧ ∑ w, pi w = 1
+
+/-- A randomized policy `p : Fin m → Finset (Fin n) → ℝ` maps each signal to
+a probability distribution over the actions of a success relation `S`.
+`p o A` is the probability of choosing action `A` after observing `o`.
+Only the values of `p` on `A ∈ S` are constrained or used. -/
+def IsPolicy {n m : ℕ} (S : Finset (Finset (Fin n))) (p : Fin m → Finset (Fin n) → ℝ) : Prop :=
+  (∀ o, ∀ A ∈ S, 0 ≤ p o A) ∧ ∀ o, ∑ A ∈ S, p o A = 1
+
+/-- The probability, in world `w`, that the policy `p` succeeds against the
+experiment `K` and the success relation `S`: the world-`w` marginal of
+`∑_o K(o|w) ∑_{A ∈ S, w ∈ A} p(A|o)`. -/
+noncomputable def worldSuccess {n m : ℕ} (K : Experiment n m) (S : Finset (Finset (Fin n)))
+    (p : Fin m → Finset (Fin n) → ℝ) (w : Fin n) : ℝ :=
+  ∑ o, K w o * ∑ A ∈ S.filter (fun A =&gt; w ∈ A), p o A
+
+/-- `Guarantees K S t` holds when some valid policy succeeds with
+probability at least `t` in *every* world; this is the book&#x27;s quantifier
+(one policy chosen first, worst case over worlds). -/
+def Guarantees {n m : ℕ} (K : Experiment n m) (S : Finset (Finset (Fin n))) (t : ℝ) : Prop :=
+  ∃ p : Fin m → Finset (Fin n) → ℝ, IsPolicy S p ∧ ∀ w, t ≤ worldSuccess K S p w
+
+/-- `maxOver S f` is `max_{A ∈ S} f A`, taken to be `0` when `S` is empty
+(a junk value that is never used: every lemma below either supplies
+`S.Nonempty` or is about a nonempty `S` by hypothesis). -/
+noncomputable def maxOver {n : ℕ} (S : Finset (Finset (Fin n))) (f : Finset (Fin n) → ℝ) : ℝ :=
+  if h : S.Nonempty then S.sup&#x27; h f else 0
+
+/-- The Bayes value of the prior `pi` against the success relation `S` and
+experiment `K`: `∑_o max_{A ∈ S} ∑_{w ∈ A} pi(w) K(o|w)`. -/
+noncomputable def bayesBound {n m : ℕ} (K : Experiment n m) (pi : Fin n → ℝ)
+    (S : Finset (Finset (Fin n))) : ℝ :=
+  ∑ o, maxOver S (fun A =&gt; ∑ w ∈ A, pi w * K w o)
+
+/-- `K` worst-case dominates `L`: every guarantee `L` can give on every
+success relation, `K` can also give. `S` ranges over *all* of
+`Finset (Finset (Fin n))`, matching the milestone&#x27;s definition literally;
+see the module docstring for the restriction used in the worked examples. -/
+def Dominates {n m m&#x27; : ℕ} (K : Experiment n m) (L : Experiment n m&#x27;) : Prop :=
+  ∀ (S : Finset (Finset (Fin n))) (t : ℝ), Guarantees L S t → Guarantees K S t
+
+/-! ## Basic bounds and duality -/
+
+variable {n m : ℕ}
+
+theorem le_maxOver {S : Finset (Finset (Fin n))} {f : Finset (Fin n) → ℝ} {A : Finset (Fin n)}
+    (hA : A ∈ S) : f A ≤ maxOver S f := by
+  have hS : S.Nonempty := ⟨A, hA⟩
+  simp only [maxOver, dif_pos hS]
+  exact Finset.le_sup&#x27; f hA
+
+/-- Every world-success value is at most one, for a genuine experiment and
+policy. -/
+theorem worldSuccess_le_one {K : Experiment n m} (hK : IsExperiment K)
+    {S : Finset (Finset (Fin n))} {p : Fin m → Finset (Fin n) → ℝ} (hp : IsPolicy S p)
+    (w : Fin n) : worldSuccess K S p w ≤ 1 := by
+  have hstep : ∀ o, K w o * ∑ A ∈ S.filter (fun A =&gt; w ∈ A), p o A ≤ K w o * ∑ A ∈ S, p o A := by
+    intro o
+    have hfilt : ∑ A ∈ S.filter (fun A =&gt; w ∈ A), p o A ≤ ∑ A ∈ S, p o A :=
+      Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+        (fun i hi _ =&gt; hp.1 o i hi)
+    exact mul_le_mul_of_nonneg_left hfilt (hK.1 w o)
+  calc worldSuccess K S p w
+      = ∑ o, K w o * ∑ A ∈ S.filter (fun A =&gt; w ∈ A), p o A := rfl
+    _ ≤ ∑ o, K w o * ∑ A ∈ S, p o A := Finset.sum_le_sum (fun o _ =&gt; hstep o)
+    _ = ∑ o, K w o * 1 := by simp [hp.2]
+    _ = ∑ o, K w o := by simp
+    _ = 1 := hK.2 w
+
+/-- `Guarantees` is downward closed in the target level. -/
+theorem Guarantees.anti {K : Experiment n m} {S : Finset (Finset (Fin n))} {t t&#x27; : ℝ}
+    (h : Guarantees K S t) (hle : t&#x27; ≤ t) : Guarantees K S t&#x27; := by
+  obtain ⟨p, hp, hval⟩ := h
+  exact ⟨p, hp, fun w =&gt; hle.trans (hval w)⟩
+
+/-- Every nonempty relation trivially guarantees probability zero, using a
+policy that always plays a single fixed action. -/
+theorem guarantees_zero {K : Experiment n m} (hK : IsExperiment K)
+    {S : Finset (Finset (Fin n))} (hS : S.Nonempty) : Guarantees K S 0 := by
+  obtain ⟨A0, hA0⟩ := hS
+  refine ⟨fun _ A =&gt; if A = A0 then 1 else 0, ⟨?_, ?_⟩, ?_⟩
+  · intro o A _
+    dsimp only; by_cases h : A = A0 &lt;;&gt; simp [h]
+  · intro o
+    simp [Finset.sum_ite_eq&#x27;, hA0]
+  · intro w
+    have : (0:ℝ) ≤ worldSuccess K S (fun _ A =&gt; if A = A0 then 1 else 0) w := by
+      unfold worldSuccess
+      apply Finset.sum_nonneg
+      intro o _
+      apply mul_nonneg (hK.1 w o)
+      apply Finset.sum_nonneg
+      intro A _
+      dsimp only; by_cases h : A = A0 &lt;;&gt; simp [h]
+    linarith
+
+/-- **Weak duality.** Every policy&#x27;s worst-world success is at most the
+Bayes bound at every prior: the guaranteed level `t` of any policy is
+bounded by `B(pi, S)` for every prior `pi`. -/
+theorem weak_duality {K : Experiment n m} {S : Finset (Finset (Fin n))}
+    {p : Fin m → Finset (Fin n) → ℝ} (hp : IsPolicy S p)
+    {pi : Fin n → ℝ} (hpi : IsPrior pi)
+    {t : ℝ} (ht : ∀ w, t ≤ worldSuccess K S p w) :
+    t ≤ bayesBound K pi S := by
+  have step1 : t ≤ ∑ w, pi w * worldSuccess K S p w := by
+    have : t * ∑ w, pi w ≤ ∑ w, pi w * worldSuccess K S p w := by
+      rw [Finset.mul_sum]
+      apply Finset.sum_le_sum
+      intro w _
+      have := ht w
+      have hnn := hpi.1 w
+      nlinarith
+    simpa [hpi.2] using this
+  have hfilterA : ∀ A : Finset (Fin n), (Finset.univ : Finset (Fin n)).filter (· ∈ A) = A := by
+    intro A
+    ext w
+    simp
+  have hwsum : ∀ (A : Finset (Fin n)) (o : Fin m),
+      ∑ w : Fin n, (if w ∈ A then pi w * K w o * p o A else 0)
+        = p o A * ∑ w ∈ A, pi w * K w o := by
+    intro A o
+    rw [← Finset.sum_filter, hfilterA, Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro w _
+    ring
+  have step2 : ∑ w, pi w * worldSuccess K S p w
+      = ∑ o, ∑ A ∈ S, p o A * ∑ w ∈ A, pi w * K w o := by
+    unfold worldSuccess
+    have expand : ∀ w : Fin n, pi w * ∑ o, K w o * ∑ A ∈ S.filter (fun A =&gt; w ∈ A), p o A
+        = ∑ o, ∑ A ∈ S, (if w ∈ A then pi w * K w o * p o A else 0) := by
+      intro w
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro o _
+      rw [Finset.sum_filter, Finset.mul_sum, Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro A _
+      split &lt;;&gt; ring
+    calc ∑ w, pi w * ∑ o, K w o * ∑ A ∈ S.filter (fun A =&gt; w ∈ A), p o A
+        = ∑ w, ∑ o, ∑ A ∈ S, (if w ∈ A then pi w * K w o * p o A else 0) := by
+          exact Finset.sum_congr rfl (fun w _ =&gt; expand w)
+      _ = ∑ o, ∑ A ∈ S, ∑ w, (if w ∈ A then pi w * K w o * p o A else 0) := by
+          rw [Finset.sum_comm]
+          apply Finset.sum_congr rfl
+          intro o _
+          rw [Finset.sum_comm]
+      _ = ∑ o, ∑ A ∈ S, p o A * ∑ w ∈ A, pi w * K w o := by
+          apply Finset.sum_congr rfl
+          intro o _
+          apply Finset.sum_congr rfl
+          intro A _
+          exact hwsum A o
+  have step3 : ∑ o, ∑ A ∈ S, p o A * ∑ w ∈ A, pi w * K w o ≤ bayesBound K pi S := by
+    unfold bayesBound
+    apply Finset.sum_le_sum
+    intro o _
+    have hbound : ∀ A ∈ S, p o A * ∑ w ∈ A, pi w * K w o
+        ≤ p o A * maxOver S (fun A =&gt; ∑ w ∈ A, pi w * K w o) :=
+      fun A hA =&gt; mul_le_mul_of_nonneg_left
+        (le_maxOver (f := fun A =&gt; ∑ w ∈ A, pi w * K w o) hA) (hp.1 o A hA)
+    calc ∑ A ∈ S, p o A * ∑ w ∈ A, pi w * K w o
+        ≤ ∑ A ∈ S, p o A * maxOver S (fun A =&gt; ∑ w ∈ A, pi w * K w o) :=
+          Finset.sum_le_sum hbound
+      _ = (∑ A ∈ S, p o A) * maxOver S (fun A =&gt; ∑ w ∈ A, pi w * K w o) := by
+          rw [Finset.sum_mul]
+      _ = maxOver S (fun A =&gt; ∑ w ∈ A, pi w * K w o) := by rw [hp.2 o]; ring
+  linarith [step1, step2, step3]
+
+/-! ## Blackwell sufficiency (garbling implies dominance) -/
+
+/-- **Garbling implies dominance.** If `L = K * M` for a row-stochastic `M`
+then `K` dominates `L`: composing any `L`-policy with `M` produces a
+`K`-policy with identical success in every world. -/
+theorem garbling_dominates {K : Experiment n m} {m&#x27; : ℕ} {M : Experiment m m&#x27;}
+    {L : Experiment n m&#x27;} (hM : IsExperiment M) (hL : L = K * M) :
+    Dominates K L := by
+  intro S t hgt
+  obtain ⟨q, hq, hval⟩ := hgt
+  set p : Fin m → Finset (Fin n) → ℝ := fun o A =&gt; ∑ o&#x27;, M o o&#x27; * q o&#x27; A with hp_def
+  have hpolicy : IsPolicy S p := by
+    constructor
+    · intro o A hA
+      apply Finset.sum_nonneg
+      intro o&#x27; _
+      exact mul_nonneg (hM.1 o o&#x27;) (hq.1 o&#x27; A hA)
+    · intro o
+      simp only [hp_def]
+      rw [Finset.sum_comm]
+      have : ∀ o&#x27;, ∑ A ∈ S, M o o&#x27; * q o&#x27; A = M o o&#x27; * ∑ A ∈ S, q o&#x27; A := by
+        intro o&#x27;; rw [Finset.mul_sum]
+      simp only [this, hq.2, mul_one]
+      exact hM.2 o
+  have hLmul : ∀ w o&#x27;, L w o&#x27; = ∑ o, K w o * M o o&#x27; := by
+    intro w o&#x27;
+    rw [hL]
+    exact Matrix.mul_apply
+  have hsucc : ∀ w, worldSuccess K S p w = worldSuccess L S q w := by
+    intro w
+    have step1 : ∀ o, K w o * ∑ A ∈ S.filter (fun A =&gt; w ∈ A), p o A
+        = ∑ A ∈ S.filter (fun A =&gt; w ∈ A), ∑ o&#x27;, K w o * M o o&#x27; * q o&#x27; A := by
+      intro o
+      simp only [hp_def, Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro A _
+      apply Finset.sum_congr rfl
+      intro o&#x27; _
+      ring
+    calc worldSuccess K S p w
+        = ∑ o, K w o * ∑ A ∈ S.filter (fun A =&gt; w ∈ A), p o A := rfl
+      _ = ∑ o, ∑ A ∈ S.filter (fun A =&gt; w ∈ A), ∑ o&#x27;, K w o * M o o&#x27; * q o&#x27; A :=
+          Finset.sum_congr rfl (fun o _ =&gt; step1 o)
+      _ = ∑ A ∈ S.filter (fun A =&gt; w ∈ A), ∑ o&#x27;, ∑ o, K w o * M o o&#x27; * q o&#x27; A := by
+          rw [Finset.sum_comm]
+          apply Finset.sum_congr rfl
+          intro A _
+          rw [Finset.sum_comm]
+      _ = ∑ A ∈ S.filter (fun A =&gt; w ∈ A), ∑ o&#x27;, L w o&#x27; * q o&#x27; A := by
+          apply Finset.sum_congr rfl
+          intro A _
+          apply Finset.sum_congr rfl
+          intro o&#x27; _
+          rw [← Finset.sum_mul, ← hLmul w o&#x27;]
+      _ = ∑ o&#x27;, ∑ A ∈ S.filter (fun A =&gt; w ∈ A), L w o&#x27; * q o&#x27; A := by
+          rw [Finset.sum_comm]
+      _ = ∑ o&#x27;, L w o&#x27; * ∑ A ∈ S.filter (fun A =&gt; w ∈ A), q o&#x27; A := by
+          apply Finset.sum_congr rfl
+          intro o&#x27; _
+          rw [← Finset.mul_sum]
+      _ = worldSuccess L S q w := rfl
+  exact ⟨p, hpolicy, fun w =&gt; (hsucc w) ▸ hval w⟩
+
+/-! ## Normalization lemmas -/
+
+/-- If some world is in no action of `S`, then `S` cannot guarantee any
+positive success level. -/
+theorem not_covers_guarantees_nonpos {K : Experiment n m} {S : Finset (Finset (Fin n))}
+    {w0 : Fin n} (huncov : ∀ A ∈ S, w0 ∉ A) {t : ℝ} (ht : 0 &lt; t) :
+    ¬ Guarantees K S t := by
+  rintro ⟨p, hp, hval⟩
+  have hzero : worldSuccess K S p w0 = 0 := by
+    unfold worldSuccess
+    have : S.filter (fun A =&gt; w0 ∈ A) = ∅ := by
+      apply Finset.filter_false_of_mem
+      intro A hA
+      exact huncov A hA
+    simp [this]
+  have := hval w0
+  rw [hzero] at this
+  linarith
+
+/-- A relation containing the full world set can always guarantee
+probability one (this is the best possible level, by
+`worldSuccess_le_one`). -/
+theorem guarantees_one_of_univ_mem {K : Experiment n m} (hK : IsExperiment K)
+    {S : Finset (Finset (Fin n))} (hS : (Finset.univ : Finset (Fin n)) ∈ S) :
+    Guarantees K S 1 := by
+  refine ⟨fun _ A =&gt; if A = Finset.univ then 1 else 0, ⟨?_, ?_⟩, ?_⟩
+  · intro o A _
+    dsimp only; by_cases h : A = Finset.univ &lt;;&gt; simp [h]
+  · intro o
+    simp [Finset.sum_ite_eq&#x27;, hS]
+  · intro w
+    have hfix : ∀ A : Finset (Fin n), (if w ∈ A then (if A = Finset.univ then (1:ℝ) else 0) else 0)
+        = (if A = Finset.univ then (1:ℝ) else 0) := by
+      intro A
+      by_cases h : A = Finset.univ
+      · simp [h]
+      · simp [h]
+    have hval : worldSuccess K S (fun _ A =&gt; if A = Finset.univ then 1 else 0) w
+        = ∑ o, K w o * ∑ A ∈ S, (if A = Finset.univ then (1:ℝ) else 0) := by
+      unfold worldSuccess
+      apply Finset.sum_congr rfl
+      intro o _
+      congr 1
+      rw [Finset.sum_filter]
+      exact Finset.sum_congr rfl (fun A _ =&gt; hfix A)
+    rw [hval]
+    simp [Finset.sum_ite_eq&#x27;, hS, hK.2 w]
+
+
+/-! ## Value one is possibilistic -/
+
+/-- The support of a signal `o` under experiment `K`: the worlds where `o`
+occurs with positive probability. -/
+noncomputable def signalSupport {K : Experiment n m} (o : Fin m) : Finset (Fin n) :=
+  Finset.univ.filter (fun w =&gt; 0 &lt; K w o)
+
+/-- **Value one is possibilistic.** `Guarantees K S 1` holds iff every
+signal that occurs with positive probability somewhere has its support
+contained in some action of `S`. Requires `S` nonempty, matching the
+standing definition of a success relation; without it the left side is
+always false (no policy can satisfy `IsPolicy ∅ p`) while the right side
+can be vacuously true. -/
+theorem guarantees_one_iff_possibilistic {K : Experiment n m} (hK : IsExperiment K)
+    {S : Finset (Finset (Fin n))} (hSne : S.Nonempty) :
+    Guarantees K S 1 ↔
+      ∀ o : Fin m, (signalSupport (K := K) o).Nonempty →
+        ∃ A ∈ S, signalSupport (K := K) o ⊆ A := by
+  constructor
+  · rintro ⟨p, hp, hval⟩ o ⟨w1, hw1⟩
+    -- Key fact: at any world w0 reachable through o (K w0 o &gt; 0), every
+    -- action of S missing w0 gets zero probability under signal o.
+    have key : ∀ w0 : Fin n, 0 &lt; K w0 o → ∀ A ∈ S, w0 ∉ A → p o A = 0 := by
+      intro w0 hw0pos A hA hnotA
+      have hle : worldSuccess K S p w0 ≤ 1 := worldSuccess_le_one hK hp w0
+      have hge : (1:ℝ) ≤ worldSuccess K S p w0 := hval w0
+      have heq1 : worldSuccess K S p w0 = 1 := le_antisymm hle hge
+      have hterm_le : ∀ o&#x27; : Fin m,
+          K w0 o&#x27; * ∑ A ∈ S.filter (fun A =&gt; w0 ∈ A), p o&#x27; A ≤ K w0 o&#x27; * 1 := by
+        intro o&#x27;
+        apply mul_le_mul_of_nonneg_left _ (hK.1 w0 o&#x27;)
+        calc ∑ A ∈ S.filter (fun A =&gt; w0 ∈ A), p o&#x27; A
+            ≤ ∑ A ∈ S, p o&#x27; A :=
+              Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+                (fun i hi _ =&gt; hp.1 o&#x27; i hi)
+          _ = 1 := hp.2 o&#x27;
+      have hsum_eq : ∑ o&#x27; : Fin m, K w0 o&#x27; * ∑ A ∈ S.filter (fun A =&gt; w0 ∈ A), p o&#x27; A
+          = ∑ o&#x27; : Fin m, K w0 o&#x27; * 1 := by
+        show worldSuccess K S p w0 = _
+        rw [heq1]; simp [hK.2 w0]
+      have hall_eq := (Finset.sum_eq_sum_iff_of_le (fun o&#x27; _ =&gt; hterm_le o&#x27;)).mp hsum_eq
+      have ho&#x27; := hall_eq o (Finset.mem_univ o)
+      have hfilt_eq_one : ∑ A ∈ S.filter (fun A =&gt; w0 ∈ A), p o A = 1 :=
+        mul_left_cancel₀ (ne_of_gt hw0pos) ho&#x27;
+      have hsplit := Finset.sum_filter_add_sum_filter_not S (fun A =&gt; w0 ∈ A) (p o)
+      rw [hfilt_eq_one, hp.2 o] at hsplit
+      have hcompl_zero : ∑ A ∈ S.filter (fun A =&gt; ¬ w0 ∈ A), p o A = 0 := by linarith
+      have hAmem : A ∈ S.filter (fun A =&gt; ¬ w0 ∈ A) := Finset.mem_filter.mpr ⟨hA, hnotA⟩
+      exact (Finset.sum_eq_zero_iff_of_nonneg
+        (fun A hA =&gt; hp.1 o A (Finset.filter_subset _ _ hA))).mp hcompl_zero A hAmem
+    obtain ⟨A, hA, hApos⟩ : ∃ A ∈ S, 0 &lt; p o A := by
+      by_contra hcon
+      push Not at hcon
+      have hz : ∑ A ∈ S, p o A = 0 :=
+        Finset.sum_eq_zero (fun A hA =&gt; le_antisymm (hcon A hA) (hp.1 o A hA))
+      rw [hp.2 o] at hz
+      norm_num at hz
+    refine ⟨A, hA, ?_⟩
+    intro w hw
+    simp only [signalSupport, Finset.mem_filter, Finset.mem_univ, true_and] at hw
+    by_contra hwA
+    exact absurd (key w hw A hA hwA) (ne_of_gt hApos)
+  · intro hsupp
+    classical
+    choose f hf1 hf2 using fun o (h : (signalSupport (K := K) o).Nonempty) =&gt; hsupp o h
+    obtain ⟨A0, hA0⟩ := hSne
+    refine ⟨fun o A =&gt; if h : (signalSupport (K := K) o).Nonempty then
+        (if A = f o h then (1:ℝ) else 0) else (if A = A0 then (1:ℝ) else 0), ⟨?_, ?_⟩, ?_⟩
+    · intro o A _
+      dsimp only
+      split
+      · split &lt;;&gt; norm_num
+      · split &lt;;&gt; norm_num
+    · intro o
+      dsimp only
+      split
+      · rename_i h
+        simp [Finset.sum_ite_eq&#x27;, hf1 o h]
+      · simp [Finset.sum_ite_eq&#x27;, hA0]
+    · intro w
+      have hval : worldSuccess K S
+          (fun o A =&gt; if h : (signalSupport (K := K) o).Nonempty then
+              (if A = f o h then (1:ℝ) else 0) else (if A = A0 then (1:ℝ) else 0)) w
+          = ∑ o, K w o := by
+        unfold worldSuccess
+        apply Finset.sum_congr rfl
+        intro o _
+        by_cases hor : 0 &lt; K w o
+        · have hsupne : (signalSupport (K := K) o).Nonempty := ⟨w, by
+            simp [signalSupport, hor]⟩
+          have hwmem : w ∈ f o hsupne := hf2 o hsupne (by simp [signalSupport, hor])
+          have hcollapse : ∀ A ∈ S,
+              (if w ∈ A then (if A = f o hsupne then (1:ℝ) else 0) else 0)
+                = (if A = f o hsupne then (1:ℝ) else 0) := by
+            intro A _
+            by_cases hAeq : A = f o hsupne
+            · simp [hAeq, hwmem]
+            · simp [hAeq]
+          have : ∑ A ∈ S.filter (fun A =&gt; w ∈ A), (if hh : (signalSupport (K := K) o).Nonempty
+              then (if A = f o hh then (1:ℝ) else 0) else (if A = A0 then (1:ℝ) else 0)) = 1 := by
+            rw [Finset.sum_filter]
+            simp only [dif_pos hsupne]
+            rw [Finset.sum_congr rfl hcollapse, Finset.sum_ite_eq&#x27; S (f o hsupne)]
+            simp [hf1 o hsupne]
+          rw [this, mul_one]
+        · have : K w o = 0 := le_antisymm (not_lt.mp hor) (hK.1 w o)
+          rw [this]; ring
+      rw [hval, hK.2 w]
+
+/-! ## The two-world example -/
+
+namespace TwoWorldExample
+
+noncomputable def K2 : Experiment 2 2 := !![2/3, 1/3; 1/3, 2/3]
+noncomputable def L2 : Experiment 2 2 := !![1, 0; 1/2, 1/2]
+
+theorem isExperiment_K2 : IsExperiment K2 :=
+  ⟨by intro w o; fin_cases w &lt;;&gt; fin_cases o &lt;;&gt; norm_num [K2],
+   by intro w; fin_cases w &lt;;&gt; simp [K2, Fin.sum_univ_two] &lt;;&gt; norm_num⟩
+
+theorem isExperiment_L2 : IsExperiment L2 :=
+  ⟨by intro w o; fin_cases w &lt;;&gt; fin_cases o &lt;;&gt; norm_num [L2],
+   by intro w; fin_cases w &lt;;&gt; simp [L2, Fin.sum_univ_two] &lt;;&gt; norm_num⟩
+
+/-- Every nonempty subset of `Fin 2` other than the universe is a singleton. -/
+theorem finset_fin2_eq (A : Finset (Fin 2)) (hne : A.Nonempty) (hnu : A ≠ Finset.univ) :
+    A = {0} ∨ A = {1} := by
+  by_cases h0 : (0:Fin 2) ∈ A &lt;;&gt; by_cases h1 : (1:Fin 2) ∈ A
+  · exfalso; apply hnu; ext x; fin_cases x &lt;;&gt; simp [h0, h1]
+  · left; ext x; fin_cases x &lt;;&gt; simp [h0, h1]
+  · right; ext x; fin_cases x &lt;;&gt; simp [h0, h1]
+  · exfalso; exact hne.ne_empty (by ext x; fin_cases x &lt;;&gt; simp [h0, h1])
+
+/-- The identification test on two worlds: `{{0}, {1}}`. -/
+def S2 : Finset (Finset (Fin 2)) := {({0} : Finset (Fin 2)), {1}}
+
+/-- Every genuine, covering success relation on two worlds that does not
+contain the universal action is exactly the identification test. -/
+theorem covering_not_univ_eq_S2 {S : Finset (Finset (Fin 2))} (hnE : ∀ A ∈ S, A.Nonempty)
+    (hcov : ∀ w : Fin 2, ∃ A ∈ S, w ∈ A) (huniv : (Finset.univ : Finset (Fin 2)) ∉ S) :
+    S = S2 := by
+  apply Finset.Subset.antisymm
+  · intro A hA
+    have hne : A.Nonempty := hnE A hA
+    have hnu : A ≠ Finset.univ := by rintro rfl; exact huniv hA
+    rcases finset_fin2_eq A hne hnu with h | h &lt;;&gt; simp [S2, h]
+  · intro A hA
+    simp only [S2, Finset.mem_insert, Finset.mem_singleton] at hA
+    rcases hA with h | h
+    · subst h
+      obtain ⟨A&#x27;, hA&#x27;, hmem⟩ := hcov 0
+      have hne&#x27; := hnE A&#x27; hA&#x27;
+      have hnu&#x27; : A&#x27; ≠ Finset.univ := by rintro rfl; exact huniv hA&#x27;
+      rcases finset_fin2_eq A&#x27; hne&#x27; hnu&#x27; with h1 | h1
+      · rwa [h1] at hA&#x27;
+      · exfalso; rw [h1] at hmem; simp at hmem
+    · subst h
+      obtain ⟨A&#x27;, hA&#x27;, hmem⟩ := hcov 1
+      have hne&#x27; := hnE A&#x27; hA&#x27;
+      have hnu&#x27; : A&#x27; ≠ Finset.univ := by rintro rfl; exact huniv hA&#x27;
+      rcases finset_fin2_eq A&#x27; hne&#x27; hnu&#x27; with h1 | h1
+      · exfalso; rw [h1] at hmem; simp at hmem
+      · rwa [h1] at hA&#x27;
+
+/-- The prior `(1/3, 2/3)`, the exact minimizer of the Bayes bound on `S2`
+for both `K2` and `L2`. -/
+noncomputable def pi23 : Fin 2 → ℝ := ![1/3, 2/3]
+
+theorem isPrior_pi23 : IsPrior pi23 := by
+  refine ⟨?_, ?_⟩
+  · intro w; fin_cases w &lt;;&gt; norm_num [pi23]
+  · simp [pi23, Fin.sum_univ_two]; norm_num
+
+theorem bayesBound_K2_S2 : bayesBound K2 pi23 S2 = 2/3 := by
+  have hS2ne : (S2 : Finset (Finset (Fin 2))).Nonempty := ⟨{0}, by simp [S2]⟩
+  unfold bayesBound maxOver
+  simp only [dif_pos hS2ne]
+  have hsup : ∀ o : Fin 2, S2.sup&#x27; hS2ne (fun A =&gt; ∑ w ∈ A, pi23 w * K2 w o) =
+      max (∑ w ∈ ({0} : Finset (Fin 2)), pi23 w * K2 w o)
+        (∑ w ∈ ({1} : Finset (Fin 2)), pi23 w * K2 w o) := by
+    intro o
+    simp [S2, Finset.sup&#x27;_insert, Finset.sup&#x27;_singleton]
+  simp only [hsup]
+  simp [Fin.sum_univ_two, K2, pi23]
+  norm_num [max_def]
+
+theorem bayesBound_L2_S2 : bayesBound L2 pi23 S2 = 2/3 := by
+  have hS2ne : (S2 : Finset (Finset (Fin 2))).Nonempty := ⟨{0}, by simp [S2]⟩
+  unfold bayesBound maxOver
+  simp only [dif_pos hS2ne]
+  have hsup : ∀ o : Fin 2, S2.sup&#x27; hS2ne (fun A =&gt; ∑ w ∈ A, pi23 w * L2 w o) =
+      max (∑ w ∈ ({0} : Finset (Fin 2)), pi23 w * L2 w o)
+        (∑ w ∈ ({1} : Finset (Fin 2)), pi23 w * L2 w o) := by
+    intro o
+    simp [S2, Finset.sup&#x27;_insert, Finset.sup&#x27;_singleton]
+  simp only [hsup]
+  simp [Fin.sum_univ_two, L2, pi23]
+  norm_num [max_def]
+
+theorem le_two_thirds_K2 {t : ℝ} (h : Guarantees K2 S2 t) : t ≤ 2/3 := by
+  obtain ⟨p, hp, hval⟩ := h
+  have hwd := weak_duality (K := K2) hp isPrior_pi23 hval
+  rwa [bayesBound_K2_S2] at hwd
+
+theorem le_two_thirds_L2 {t : ℝ} (h : Guarantees L2 S2 t) : t ≤ 2/3 := by
+  obtain ⟨p, hp, hval⟩ := h
+  have hwd := weak_duality (K := L2) hp isPrior_pi23 hval
+  rwa [bayesBound_L2_S2] at hwd
+
+/-- Deterministic policy for `K2`: guess the world matching the signal. -/
+noncomputable def pK : Fin 2 → Finset (Fin 2) → ℝ :=
+  fun o A =&gt; if A = ({(o : Fin 2)} : Finset (Fin 2)) then 1 else 0
+
+theorem isPolicy_pK : IsPolicy S2 pK := by
+  refine ⟨?_, ?_⟩
+  · intro o A _; dsimp only [pK]; split_ifs &lt;;&gt; norm_num
+  · intro o; fin_cases o &lt;;&gt; simp [S2, pK]
+
+theorem guarantees_K2_S2 : Guarantees K2 S2 (2/3) := by
+  refine ⟨pK, isPolicy_pK, fun w =&gt; le_of_eq ?_⟩
+  fin_cases w &lt;;&gt;
+    simp [worldSuccess, S2, pK, K2, Finset.filter_insert, Finset.filter_singleton]
+
+/-- Randomized policy for `L2`: on signal `1` (certain that `w = 1`) always
+guess `{1}`; on signal `0` mix `2/3` on `{0}` and `1/3` on `{1}`. -/
+noncomputable def qL : Fin 2 → Finset (Fin 2) → ℝ :=
+  fun o A =&gt; if o = 0 then (if A = {0} then 2/3 else if A = {1} then 1/3 else 0)
+             else (if A = {1} then 1 else 0)
+
+theorem isPolicy_qL : IsPolicy S2 qL := by
+  refine ⟨?_, ?_⟩
+  · intro o A _
+    fin_cases o &lt;;&gt; simp only [qL] &lt;;&gt; split_ifs &lt;;&gt; norm_num
+  · intro o; fin_cases o &lt;;&gt; simp [S2, qL] &lt;;&gt; norm_num
+
+theorem guarantees_L2_S2 : Guarantees L2 S2 (2/3) := by
+  refine ⟨qL, isPolicy_qL, fun w =&gt; le_of_eq ?_⟩
+  fin_cases w &lt;;&gt;
+    simp [worldSuccess, S2, qL, L2, Finset.filter_insert, Finset.filter_singleton] &lt;;&gt; norm_num
+
+/-- **The two-world example, first direction.** `K2` dominates `L2` on
+every genuine success relation. -/
+theorem dominates_K2_L2 {S : Finset (Finset (Fin 2))} (hnE : ∀ A ∈ S, A.Nonempty) :
+    ∀ t : ℝ, Guarantees L2 S t → Guarantees K2 S t := by
+  intro t hL
+  have hSne : S.Nonempty := by
+    obtain ⟨q, hq, _⟩ := hL
+    by_contra hS0
+    rw [Finset.not_nonempty_iff_eq_empty] at hS0
+    have h1 := hq.2 (0 : Fin 2)
+    rw [hS0] at h1
+    simp at h1
+  by_cases hcov : ∀ w : Fin 2, ∃ A ∈ S, w ∈ A
+  · by_cases huniv : (Finset.univ : Finset (Fin 2)) ∈ S
+    · have h1 : Guarantees K2 S 1 := guarantees_one_of_univ_mem isExperiment_K2 huniv
+      obtain ⟨q, hq, hval⟩ := hL
+      have h2 : t ≤ 1 := le_trans (hval 0) (worldSuccess_le_one isExperiment_L2 hq 0)
+      exact h1.anti h2
+    · have hSeq : S = S2 := covering_not_univ_eq_S2 hnE hcov huniv
+      subst hSeq
+      exact guarantees_K2_S2.anti (le_two_thirds_L2 hL)
+  · by_cases ht : 0 &lt; t
+    · exfalso
+      push Not at hcov
+      obtain ⟨w0, hw0⟩ := hcov
+      exact not_covers_guarantees_nonpos (K := L2) (S := S) (w0 := w0) hw0 ht hL
+    · exact (guarantees_zero isExperiment_K2 hSne).anti (not_lt.mp ht)
+
+/-- **The two-world example, second direction.** `L2` dominates `K2` on
+every genuine success relation. -/
+theorem dominates_L2_K2 {S : Finset (Finset (Fin 2))} (hnE : ∀ A ∈ S, A.Nonempty) :
+    ∀ t : ℝ, Guarantees K2 S t → Guarantees L2 S t := by
+  intro t hK
+  have hSne : S.Nonempty := by
+    obtain ⟨q, hq, _⟩ := hK
+    by_contra hS0
+    rw [Finset.not_nonempty_iff_eq_empty] at hS0
+    have h1 := hq.2 (0 : Fin 2)
+    rw [hS0] at h1
+    simp at h1
+  by_cases hcov : ∀ w : Fin 2, ∃ A ∈ S, w ∈ A
+  · by_cases huniv : (Finset.univ : Finset (Fin 2)) ∈ S
+    · have h1 : Guarantees L2 S 1 := guarantees_one_of_univ_mem isExperiment_L2 huniv
+      obtain ⟨q, hq, hval⟩ := hK
+      have h2 : t ≤ 1 := le_trans (hval 0) (worldSuccess_le_one isExperiment_K2 hq 0)
+      exact h1.anti h2
+    · have hSeq : S = S2 := covering_not_univ_eq_S2 hnE hcov huniv
+      subst hSeq
+      exact guarantees_L2_S2.anti (le_two_thirds_K2 hK)
+  · by_cases ht : 0 &lt; t
+    · exfalso
+      push Not at hcov
+      obtain ⟨w0, hw0⟩ := hcov
+      exact not_covers_guarantees_nonpos (K := K2) (S := S) (w0 := w0) hw0 ht hK
+    · exact (guarantees_zero isExperiment_L2 hSne).anti (not_lt.mp ht)
+
+/-- **`L2` is not a garbling of `K2`.** No row-stochastic `M` satisfies
+`L2 = K2 * M`: the resulting linear system forces `M 0 1 &lt; 0`. -/
+theorem not_garbling_L2_K2 : ¬ ∃ M : Experiment 2 2, IsExperiment M ∧ L2 = K2 * M := by
+  rintro ⟨M, hM, hL⟩
+  have e00 : L2 0 0 = ∑ o, K2 0 o * M o 0 := by rw [hL]; exact Matrix.mul_apply
+  have e10 : L2 1 0 = ∑ o, K2 1 o * M o 0 := by rw [hL]; exact Matrix.mul_apply
+  simp [Fin.sum_univ_two, K2, L2] at e00 e10
+  have r00 : M 0 0 + M 0 1 = 1 := by
+    have := hM.2 0; simpa [Fin.sum_univ_two] using this
+  have hnn : 0 ≤ M 0 1 := hM.1 0 1
+  linarith
+
+end TwoWorldExample
+
+/-! ## The three-world strict separation -/
+
+namespace ThreeWorldExample
+
+noncomputable def K3 : Experiment 3 2 := !![1, 0; 1/4, 3/4; 0, 1]
+noncomputable def L3 : Experiment 3 2 := !![1/4, 3/4; 1, 0; 1, 0]
+
+theorem isExperiment_K3 : IsExperiment K3 :=
+  ⟨by intro w o; fin_cases w &lt;;&gt; fin_cases o &lt;;&gt; norm_num [K3],
+   by intro w; fin_cases w &lt;;&gt; simp [K3, Fin.sum_univ_two] &lt;;&gt; norm_num⟩
+
+theorem isExperiment_L3 : IsExperiment L3 :=
+  ⟨by intro w o; fin_cases w &lt;;&gt; fin_cases o &lt;;&gt; norm_num [L3],
+   by intro w; fin_cases w &lt;;&gt; simp [L3, Fin.sum_univ_two] &lt;;&gt; norm_num⟩
+
+/-- The two-test relation `{{0,1},{1,2}}` witnessing the strict separation. -/
+def S3 : Finset (Finset (Fin 3)) := {({0,1} : Finset (Fin 3)), {1,2}}
+
+/-- Deterministic policy for `K3`: on signal `0` guess `{0,1}`, on signal
+`1` guess `{1,2}`. -/
+noncomputable def pK3 : Fin 2 → Finset (Fin 3) → ℝ :=
+  fun o A =&gt; if o = 0 then (if A = {0,1} then 1 else 0) else (if A = {1,2} then 1 else 0)
+
+theorem isPolicy_pK3 : IsPolicy S3 pK3 := by
+  refine ⟨?_, ?_⟩
+  · intro o A _; fin_cases o &lt;;&gt; simp only [pK3] &lt;;&gt; split_ifs &lt;;&gt; norm_num
+  · intro o; fin_cases o &lt;;&gt; simp [S3, pK3]
+
+/-- **`K3` guarantees probability one on `S3`.** -/
+theorem guarantees_K3_S3 : Guarantees K3 S3 1 := by
+  refine ⟨pK3, isPolicy_pK3, fun w =&gt; le_of_eq ?_⟩
+  fin_cases w &lt;;&gt;
+    simp [worldSuccess, S3, pK3, K3, Finset.filter_insert, Finset.filter_singleton] &lt;;&gt; norm_num
+
+/-- The prior `(4/5, 0, 1/5)` witnessing `L3`&#x27;s upper bound on `S3`. -/
+noncomputable def pi3 : Fin 3 → ℝ := ![4/5, 0, 1/5]
+
+theorem isPrior_pi3 : IsPrior pi3 := by
+  refine ⟨?_, ?_⟩
+  · intro w; fin_cases w &lt;;&gt; norm_num [pi3]
+  · simp [pi3, Fin.sum_univ_three]; norm_num
+
+theorem bayesBound_L3_S3 : bayesBound L3 pi3 S3 = 4/5 := by
+  have hS3ne : (S3 : Finset (Finset (Fin 3))).Nonempty := ⟨{0,1}, by simp [S3]⟩
+  unfold bayesBound maxOver
+  simp only [dif_pos hS3ne]
+  have hsup : ∀ o : Fin 2, S3.sup&#x27; hS3ne (fun A =&gt; ∑ w ∈ A, pi3 w * L3 w o) =
+      max (∑ w ∈ ({0,1} : Finset (Fin 3)), pi3 w * L3 w o)
+        (∑ w ∈ ({1,2} : Finset (Fin 3)), pi3 w * L3 w o) := by
+    intro o
+    simp [S3, Finset.sup&#x27;_insert, Finset.sup&#x27;_singleton]
+  simp only [hsup]
+  simp [Fin.sum_univ_two, L3, pi3, Finset.sum_insert, Finset.sum_singleton]
+  norm_num [max_def]
+
+/-- **`L3` cannot guarantee more than `4/5` on `S3`**, certified by the
+explicit prior `pi3`. -/
+theorem le_four_fifths_L3 {t : ℝ} (h : Guarantees L3 S3 t) : t ≤ 4/5 := by
+  obtain ⟨p, hp, hval⟩ := h
+  have hwd := weak_duality (K := L3) hp isPrior_pi3 hval
+  rwa [bayesBound_L3_S3] at hwd
+
+/-- **`L3` is not a garbling of `K3`.** The forced values of a hypothetical
+row-stochastic `M` at rows `0` and `2` are inconsistent with row `1`. -/
+theorem not_garbling_L3_K3 : ¬ ∃ M : Experiment 2 2, IsExperiment M ∧ L3 = K3 * M := by
+  rintro ⟨M, _hM, hL⟩
+  have e0 : L3 0 0 = ∑ o, K3 0 o * M o 0 := by rw [hL]; exact Matrix.mul_apply
+  have e1 : L3 1 0 = ∑ o, K3 1 o * M o 0 := by rw [hL]; exact Matrix.mul_apply
+  have e2 : L3 2 0 = ∑ o, K3 2 o * M o 0 := by rw [hL]; exact Matrix.mul_apply
+  rw [Fin.sum_univ_two] at e0 e1 e2
+  simp [K3, L3] at e0 e1 e2
+  linarith [e0, e1, e2]
+
+end ThreeWorldExample
+
+end HardProblems.WorstCaseSuccess
+</code></pre></details>
+<details class="lean"><summary>Additional formal layer: WorstCaseSuccessExtended.lean</summary><p class="lean-declarations">LeanTest/HardProblems/WorstCaseSuccessExtended.lean</p><pre><code>import Mathlib
+import LeanTest.HardProblems.WorstCaseSuccess
+
+/-!
+# Worst-case success: extensions (monotonicity, Lemma J, the pair-signal
+identity, the reduction&#x27;s key inequality)
+
+This module is part of the book companion (fifteenth edition). It extends
+`LeanTest.HardProblems.WorstCaseSuccess` with results from the operational
+hardness research record, specifically
+`book/research/wcs/irredundance/REPORT.md` (Lemma J) and
+`book/research/wcs/complexity/REPORT.md` (Theorems 1 to 3). It imports the
+existing module and adds no new axioms.
+
+It is imported from `LeanTest/HardProblems.lean`. It depends only on
+`LeanTest.HardProblems.WorstCaseSuccess`.
+
+## What is proved
+
+1. `guarantees_mono`: the general-`n`, `m` normalization lemma left open in
+   `lean-module-report.md`. If every action of `S` is contained in some
+   action of `S&#x27;`, any level `K` guarantees on `S` it also guarantees on
+   `S&#x27;` (for a genuine experiment `K`).
+2. `join`, and `lemma_J`: for disjoint `X, Y` covering all worlds and
+   success relations `T1` (actions inside `X`) and `T2` (actions inside
+   `Y`), the join `T1 ⋁ T2` guarantees exactly the conjunction of what
+   `T1 ⋁ {Y}` and `{X} ⋁ T2` guarantee. The forward direction is
+   monotonicity; the backward direction is the explicit product policy.
+3. `maxOver_pair_uncovered` and `maxOver_pair_covered`: the two halves of
+   the pair-signal Bayes-bound identity used in the proof of Theorem 1 of
+   the complexity report.
+4. `key_inequality` and `key_inequality_witness`: the pure real-arithmetic
+   core of the SUBSET-SUM reduction (Theorem 3 of the complexity report),
+   together with the converse witness `sigma = T, lambda = d`.
+
+## What is not attempted
+
+The full formalization of Theorems 1 to 3 (the general pair normal form,
+the star formula, and the coNP-completeness reduction end to end) is out of
+scope; only the specific algebraic cores named above are formalized, each
+faithful to the corresponding statement in the reports. The eight-test
+reduction for three worlds (milestone item 6) is not attempted.
+-/
+
+open Finset
+open HardProblems.WorstCaseSuccess
+
+namespace HardProblems.WorstCaseSuccessExtended
+
+/-! ## 1. Monotonicity -/
+
+/-- **Monotonicity of `Guarantees`.** If every action of `S` is contained in
+some action of `S&#x27;`, then any level `K` guarantees on `S` it also guarantees
+on `S&#x27;`. This is the general-`n`, `m` normalization lemma from item 3 of the
+milestone that `lean-module-report.md` records as not attempted. -/
+theorem guarantees_mono {n m : ℕ} {K : Experiment n m} (hK : IsExperiment K)
+    {S S&#x27; : Finset (Finset (Fin n))} {t : ℝ}
+    (hsub : ∀ A ∈ S, ∃ A&#x27; ∈ S&#x27;, A ⊆ A&#x27;) (h : Guarantees K S t) :
+    Guarantees K S&#x27; t := by
+  classical
+  obtain ⟨p, hp, hval⟩ := h
+  set f : Finset (Fin n) → Finset (Fin n) :=
+    fun A =&gt; if h : A ∈ S then (hsub A h).choose else A with hf_def
+  have hf_mem : ∀ A, A ∈ S → f A ∈ S&#x27; := by
+    intro A hA
+    simp only [hf_def, dif_pos hA]
+    exact (hsub A hA).choose_spec.1
+  have hf_sub : ∀ A, A ∈ S → A ⊆ f A := by
+    intro A hA
+    simp only [hf_def, dif_pos hA]
+    exact (hsub A hA).choose_spec.2
+  set p&#x27; : Fin m → Finset (Fin n) → ℝ :=
+    fun o B =&gt; ∑ A ∈ S.filter (fun A =&gt; f A = B), p o A with hp&#x27;_def
+  have hpolicy : IsPolicy S&#x27; p&#x27; := by
+    refine ⟨fun o B _ =&gt; ?_, fun o =&gt; ?_⟩
+    · exact Finset.sum_nonneg fun A hA =&gt; hp.1 o A (Finset.mem_filter.mp hA).1
+    · have hfib := Finset.sum_fiberwise_of_maps_to hf_mem (fun A =&gt; p o A)
+      simpa only [hp&#x27;_def] using hfib.trans (hp.2 o)
+  have key : ∀ o : Fin m, ∀ w : Fin n,
+      ∑ A ∈ S.filter (fun A =&gt; w ∈ A), p o A
+        ≤ ∑ B ∈ S&#x27;.filter (fun B =&gt; w ∈ B), p&#x27; o B := by
+    intro o w
+    have hstep1 : ∑ A ∈ S.filter (fun A =&gt; w ∈ A), p o A
+        ≤ ∑ A ∈ S.filter (fun A =&gt; w ∈ f A), p o A := by
+      apply Finset.sum_le_sum_of_subset_of_nonneg
+      · intro A hA
+        obtain ⟨hAS, hAw⟩ := Finset.mem_filter.mp hA
+        exact Finset.mem_filter.mpr ⟨hAS, hf_sub A hAS hAw⟩
+      · intro A hA _
+        exact hp.1 o A (Finset.mem_filter.mp hA).1
+    have hmaps : ∀ A ∈ S.filter (fun A =&gt; w ∈ f A), f A ∈ S&#x27;.filter (fun B =&gt; w ∈ B) := by
+      intro A hA
+      obtain ⟨hAS, hAw⟩ := Finset.mem_filter.mp hA
+      exact Finset.mem_filter.mpr ⟨hf_mem A hAS, hAw⟩
+    have hfib := Finset.sum_fiberwise_of_maps_to hmaps (fun A =&gt; p o A)
+    have hfilter_eq : ∀ B ∈ S&#x27;.filter (fun B =&gt; w ∈ B),
+        (S.filter (fun A =&gt; w ∈ f A)).filter (fun A =&gt; f A = B)
+          = S.filter (fun A =&gt; f A = B) := by
+      intro B hB
+      have hwB : w ∈ B := (Finset.mem_filter.mp hB).2
+      rw [Finset.filter_filter]
+      apply Finset.filter_congr
+      intro A _
+      constructor
+      · exact fun hh =&gt; hh.2
+      · intro hh
+        refine ⟨?_, hh⟩
+        rw [hh]; exact hwB
+    have hstep2 : ∑ A ∈ S.filter (fun A =&gt; w ∈ f A), p o A
+        = ∑ B ∈ S&#x27;.filter (fun B =&gt; w ∈ B), p&#x27; o B := by
+      rw [← hfib]
+      apply Finset.sum_congr rfl
+      intro B hB
+      simp only [hp&#x27;_def]
+      rw [hfilter_eq B hB]
+    exact hstep1.trans_eq hstep2
+  refine ⟨p&#x27;, hpolicy, fun w =&gt; le_trans (hval w) ?_⟩
+  unfold worldSuccess
+  exact Finset.sum_le_sum fun o _ =&gt; mul_le_mul_of_nonneg_left (key o w) (hK.1 w o)
+
+/-! ## 2. Lemma J: joins are redundant -/
+
+/-- The join of two success relations: the family of unions `A ∪ B` for
+`A ∈ T1`, `B ∈ T2`. Matches `T1 ⋁ T2` in `irredundance/REPORT.md`. -/
+def join {n : ℕ} (T1 T2 : Finset (Finset (Fin n))) : Finset (Finset (Fin n)) :=
+  (T1 ×ˢ T2).image (fun p =&gt; p.1 ∪ p.2)
+
+theorem mem_join {n : ℕ} {T1 T2 : Finset (Finset (Fin n))} {C : Finset (Fin n)} :
+    C ∈ join T1 T2 ↔ ∃ A ∈ T1, ∃ B ∈ T2, A ∪ B = C := by
+  unfold join
+  simp only [Finset.mem_image, Finset.mem_product, Prod.exists]
+  constructor
+  · rintro ⟨A, B, ⟨hA, hB⟩, hC⟩; exact ⟨A, hA, B, hB, hC⟩
+  · rintro ⟨A, hA, B, hB, hC⟩; exact ⟨A, B, ⟨hA, hB⟩, hC⟩
+
+/-- If `X, Y` are disjoint and `A, A&#x27; ⊆ X`, `B, B&#x27; ⊆ Y`, then `A ∪ B` and
+`A&#x27; ∪ B&#x27;` agree iff `A = A&#x27;` and `B = B&#x27;`: unions of disjoint-supported sets
+determine their two parts. -/
+theorem union_eq_union_iff_of_disjoint {n : ℕ} {X Y A B A&#x27; B&#x27; : Finset (Fin n)}
+    (hdisj : Disjoint X Y) (hA : A ⊆ X) (hB : B ⊆ Y) (hA&#x27; : A&#x27; ⊆ X) (hB&#x27; : B&#x27; ⊆ Y) :
+    A ∪ B = A&#x27; ∪ B&#x27; ↔ A = A&#x27; ∧ B = B&#x27; := by
+  have hxy : ∀ w, w ∈ X → w ∉ Y := Finset.disjoint_left.mp hdisj
+  have hyx : ∀ w, w ∈ Y → w ∉ X := Finset.disjoint_right.mp hdisj
+  constructor
+  · intro heq
+    have hAeq : A = A&#x27; := by
+      ext w
+      constructor
+      · intro hw
+        rcases Finset.mem_union.mp (heq ▸ Finset.mem_union_left B hw) with h | h
+        · exact h
+        · exact absurd (hB&#x27; h) (hxy w (hA hw))
+      · intro hw
+        rcases Finset.mem_union.mp (heq.symm ▸ Finset.mem_union_left B&#x27; hw) with h | h
+        · exact h
+        · exact absurd (hB h) (hxy w (hA&#x27; hw))
+    have hBeq : B = B&#x27; := by
+      ext w
+      constructor
+      · intro hw
+        rcases Finset.mem_union.mp (heq ▸ Finset.mem_union_right A hw) with h | h
+        · exact absurd (hA&#x27; h) (hyx w (hB hw))
+        · exact h
+      · intro hw
+        rcases Finset.mem_union.mp (heq.symm ▸ Finset.mem_union_right A&#x27; hw) with h | h
+        · exact absurd (hA h) (hyx w (hB&#x27; hw))
+        · exact h
+    exact ⟨hAeq, hBeq⟩
+  · rintro ⟨rfl, rfl⟩; rfl
+
+theorem join_injOn {n : ℕ} {X Y : Finset (Fin n)} (hdisj : Disjoint X Y)
+    {T1 T2 : Finset (Finset (Fin n))} (hT1 : ∀ A ∈ T1, A ⊆ X) (hT2 : ∀ B ∈ T2, B ⊆ Y) :
+    Set.InjOn (fun p : Finset (Fin n) × Finset (Fin n) =&gt; p.1 ∪ p.2) (T1 ×ˢ T2 : Finset _) := by
+  rintro ⟨A, B⟩ hp ⟨A&#x27;, B&#x27;⟩ hq heq
+  simp only [Finset.coe_product, Set.mem_prod, Finset.mem_coe] at hp hq
+  have := (union_eq_union_iff_of_disjoint hdisj (hT1 A hp.1) (hT2 B hp.2)
+    (hT1 A&#x27; hq.1) (hT2 B&#x27; hq.2)).mp heq
+  simp only [Prod.mk.injEq]
+  exact this
+
+theorem join_singleton_right {n : ℕ} (T : Finset (Finset (Fin n))) (Y : Finset (Fin n)) :
+    join T {Y} = T.image (fun A =&gt; A ∪ Y) := by
+  ext C
+  simp only [mem_join, Finset.mem_image, Finset.mem_singleton]
+  constructor
+  · rintro ⟨A, hA, B, rfl, rfl⟩; exact ⟨A, hA, rfl⟩
+  · rintro ⟨A, hA, rfl⟩; exact ⟨A, hA, Y, rfl, rfl⟩
+
+theorem join_singleton_left {n : ℕ} (X : Finset (Fin n)) (T : Finset (Finset (Fin n))) :
+    join {X} T = T.image (fun B =&gt; X ∪ B) := by
+  ext C
+  simp only [mem_join, Finset.mem_image, Finset.mem_singleton]
+  constructor
+  · rintro ⟨A, rfl, B, hB, rfl⟩; exact ⟨B, hB, rfl⟩
+  · rintro ⟨B, hB, rfl⟩; exact ⟨X, rfl, B, hB, rfl⟩
+
+theorem inter_left_of_disjoint_union {n : ℕ} {X Y A B : Finset (Fin n)} (hdisj : Disjoint X Y)
+    (hA : A ⊆ X) (hB : B ⊆ Y) : (A ∪ B) ∩ X = A := by
+  ext w
+  simp only [Finset.mem_inter, Finset.mem_union]
+  constructor
+  · rintro ⟨hw | hw, hwX⟩
+    · exact hw
+    · exact absurd hwX (Finset.disjoint_right.mp hdisj (hB hw))
+  · intro hw
+    exact ⟨Or.inl hw, hA hw⟩
+
+theorem inter_right_of_disjoint_union {n : ℕ} {X Y A B : Finset (Fin n)} (hdisj : Disjoint X Y)
+    (hA : A ⊆ X) (hB : B ⊆ Y) : (A ∪ B) ∩ Y = B := by
+  ext w
+  simp only [Finset.mem_inter, Finset.mem_union]
+  constructor
+  · rintro ⟨hw | hw, hwY⟩
+    · exact absurd hwY (Finset.disjoint_left.mp hdisj (hA hw))
+    · exact hw
+  · intro hw
+    exact ⟨Or.inr hw, hB hw⟩
+
+/-- **Lemma J (joins are redundant).** For disjoint `X, Y` with `X ∪ Y`
+the whole world set, and success relations `T1` supported on `X` and `T2`
+supported on `Y`, the join `T1 ⋁ T2` guarantees `t` iff both `T1 ⋁ {Y}` and
+`{X} ⋁ T2` guarantee `t`. -/
+theorem lemma_J {n m : ℕ} {X Y : Finset (Fin n)} (hdisj : Disjoint X Y)
+    (hcov : X ∪ Y = Finset.univ) {T1 T2 : Finset (Finset (Fin n))}
+    (hT1 : ∀ A ∈ T1, A ⊆ X) (hT2 : ∀ B ∈ T2, B ⊆ Y)
+    {K : Experiment n m} (hK : IsExperiment K) {t : ℝ} :
+    Guarantees K (join T1 T2) t ↔
+      Guarantees K (join T1 {Y}) t ∧ Guarantees K (join {X} T2) t := by
+  have hTjoin : ∀ A ∈ T1, ∀ B ∈ T2, A ∪ B ⊆ X ∪ Y := fun A hA B hB =&gt;
+    Finset.union_subset_union (hT1 A hA) (hT2 B hB)
+  constructor
+  · intro h
+    refine ⟨guarantees_mono hK ?_ h, guarantees_mono hK ?_ h⟩
+    · intro C hC
+      obtain ⟨A, hA, B, hB, hAB⟩ := mem_join.mp hC
+      refine ⟨A ∪ Y, ?_, ?_⟩
+      · rw [join_singleton_right]; exact Finset.mem_image_of_mem _ hA
+      · rw [← hAB]; exact Finset.union_subset_union (Finset.Subset.refl A) (hT2 B hB)
+    · intro C hC
+      obtain ⟨A, hA, B, hB, hAB⟩ := mem_join.mp hC
+      refine ⟨X ∪ B, ?_, ?_⟩
+      · rw [join_singleton_left]; exact Finset.mem_image_of_mem _ hB
+      · rw [← hAB]; exact Finset.union_subset_union (hT1 A hA) (Finset.Subset.refl B)
+  · rintro ⟨⟨p, hp, hpval⟩, ⟨q, hq, hqval⟩⟩
+    rw [join_singleton_right] at hp hpval
+    rw [join_singleton_left] at hq hqval
+    have hInjY : Set.InjOn (fun A =&gt; A ∪ Y) (T1 : Set (Finset (Fin n))) := by
+      intro A hA A&#x27; hA&#x27; heq
+      exact ((union_eq_union_iff_of_disjoint hdisj (hT1 A hA) (Finset.Subset.refl Y)
+        (hT1 A&#x27; hA&#x27;) (Finset.Subset.refl Y)).mp heq).1
+    have hInjX : Set.InjOn (fun B =&gt; X ∪ B) (T2 : Set (Finset (Fin n))) := by
+      intro B hB B&#x27; hB&#x27; heq
+      exact ((union_eq_union_iff_of_disjoint hdisj (Finset.Subset.refl X) (hT2 B hB)
+        (Finset.Subset.refl X) (hT2 B&#x27; hB&#x27;)).mp heq).2
+    set p1 : Fin m → Finset (Fin n) → ℝ := fun o A =&gt; p o (A ∪ Y) with hp1_def
+    set q1 : Fin m → Finset (Fin n) → ℝ := fun o B =&gt; q o (X ∪ B) with hq1_def
+    have hp1policy : IsPolicy T1 p1 := by
+      refine ⟨fun o A hA =&gt; hp.1 o (A ∪ Y) (Finset.mem_image_of_mem _ hA), fun o =&gt; ?_⟩
+      simp only [hp1_def]
+      rw [← Finset.sum_image hInjY]
+      exact hp.2 o
+    have hq1policy : IsPolicy T2 q1 := by
+      refine ⟨fun o B hB =&gt; hq.1 o (X ∪ B) (Finset.mem_image_of_mem _ hB), fun o =&gt; ?_⟩
+      simp only [hq1_def]
+      rw [← Finset.sum_image hInjX]
+      exact hq.2 o
+    set r : Fin m → Finset (Fin n) → ℝ := fun o C =&gt; p1 o (C ∩ X) * q1 o (C ∩ Y) with hr_def
+    have hInjJoin := join_injOn hdisj hT1 hT2
+    have hrval : ∀ o : Fin m, ∀ A ∈ T1, ∀ B ∈ T2, r o (A ∪ B) = p1 o A * q1 o B := by
+      intro o A hA B hB
+      have hXeq := inter_left_of_disjoint_union hdisj (hT1 A hA) (hT2 B hB)
+      have hYeq := inter_right_of_disjoint_union hdisj (hT1 A hA) (hT2 B hB)
+      simp only [hr_def]
+      rw [hXeq, hYeq]
+    have hpolicy : IsPolicy (join T1 T2) r := by
+      constructor
+      · intro o C hC
+        obtain ⟨A, hA, B, hB, hAB⟩ := mem_join.mp hC
+        rw [← hAB, hrval o A hA B hB]
+        exact mul_nonneg (hp1policy.1 o A hA) (hq1policy.1 o B hB)
+      · intro o
+        unfold join
+        rw [Finset.sum_image hInjJoin]
+        have hpt : ∀ p ∈ T1 ×ˢ T2, r o (p.1 ∪ p.2) = p1 o p.1 * q1 o p.2 := by
+          rintro ⟨A, B⟩ hpmem
+          simp only [Finset.mem_product] at hpmem
+          exact hrval o A hpmem.1 B hpmem.2
+        rw [Finset.sum_congr rfl hpt]
+        rw [Finset.sum_product&#x27; (f := fun x y =&gt; p1 o x * q1 o y)]
+        rw [← Finset.sum_mul_sum]
+        rw [hp1policy.2 o, hq1policy.2 o]
+        ring
+    refine ⟨r, hpolicy, fun w =&gt; ?_⟩
+    rcases Finset.mem_union.mp (hcov ▸ Finset.mem_univ w) with hwX | hwY
+    · have heqWS : worldSuccess K (join T1 T2) r w
+          = worldSuccess K (T1.image (fun A =&gt; A ∪ Y)) p w := by
+        unfold worldSuccess
+        apply Finset.sum_congr rfl
+        intro o _
+        congr 1
+        have hT1filt : T1.filter (fun A =&gt; w ∈ A) = T1.filter (fun A =&gt; w ∈ A ∪ Y) := by
+          apply Finset.filter_congr
+          intro A _
+          simp only [Finset.mem_union]
+          constructor
+          · exact fun hw =&gt; Or.inl hw
+          · rintro (hw | hw)
+            · exact hw
+            · exact absurd hwX (Finset.disjoint_right.mp hdisj hw)
+        have hjoinFilt : (join T1 T2).filter (fun C =&gt; w ∈ C)
+            = (T1.filter (fun A =&gt; w ∈ A) ×ˢ T2).image (fun p =&gt; p.1 ∪ p.2) := by
+          unfold join
+          rw [Finset.filter_image]
+          congr 1
+          ext ⟨A, B⟩
+          simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_union]
+          constructor
+          · rintro ⟨⟨hA, hB⟩, hw⟩
+            refine ⟨⟨hA, ?_⟩, hB⟩
+            rcases hw with hw | hw
+            · exact hw
+            · exact absurd hwX (Finset.disjoint_right.mp hdisj (hT2 B hB hw))
+          · rintro ⟨⟨hA, hw⟩, hB⟩
+            exact ⟨⟨hA, hB⟩, Or.inl hw⟩
+        have hInjJoin&#x27; := join_injOn (T1 := T1.filter (fun A =&gt; w ∈ A)) hdisj
+          (fun A hA =&gt; hT1 A (Finset.mem_of_mem_filter _ hA)) hT2
+        rw [hjoinFilt, Finset.sum_image hInjJoin&#x27;]
+        have hpfilt : ∀ p ∈ T1.filter (fun A =&gt; w ∈ A) ×ˢ T2, r o (p.1 ∪ p.2) = p1 o p.1 * q1 o p.2 := by
+          rintro ⟨A, B⟩ hpmem
+          simp only [Finset.mem_product, Finset.mem_filter] at hpmem
+          exact hrval o A hpmem.1.1 B hpmem.2
+        rw [Finset.sum_congr rfl hpfilt]
+        rw [Finset.sum_product&#x27; (f := fun x y =&gt; p1 o x * q1 o y)]
+        have hpimage : (T1.image (fun A =&gt; A ∪ Y)).filter (fun C =&gt; w ∈ C)
+            = (T1.filter (fun A =&gt; w ∈ A ∪ Y)).image (fun A =&gt; A ∪ Y) := by
+          rw [Finset.filter_image]
+        have hInjY&#x27; : Set.InjOn (fun A =&gt; A ∪ Y)
+            (T1.filter (fun A =&gt; w ∈ A ∪ Y) : Set (Finset (Fin n))) := by
+          intro A hA A&#x27; hA&#x27; heq
+          exact hInjY (Finset.mem_of_mem_filter _ (Finset.mem_coe.mp hA))
+            (Finset.mem_of_mem_filter _ (Finset.mem_coe.mp hA&#x27;)) heq
+        rw [hpimage, Finset.sum_image hInjY&#x27;, ← hT1filt]
+        apply Finset.sum_congr rfl
+        intro A _
+        simp only [hp1_def]
+        rw [← Finset.mul_sum]
+        have : ∑ y ∈ T2, q1 o y = 1 := hq1policy.2 o
+        rw [this]
+        ring
+      rw [heqWS]
+      exact hpval w
+    · have heqWS : worldSuccess K (join T1 T2) r w
+          = worldSuccess K (T2.image (fun B =&gt; X ∪ B)) q w := by
+        unfold worldSuccess
+        apply Finset.sum_congr rfl
+        intro o _
+        congr 1
+        have hT2filt : T2.filter (fun B =&gt; w ∈ B) = T2.filter (fun B =&gt; w ∈ X ∪ B) := by
+          apply Finset.filter_congr
+          intro B _
+          simp only [Finset.mem_union]
+          constructor
+          · exact fun hw =&gt; Or.inr hw
+          · rintro (hw | hw)
+            · exact absurd hwY (Finset.disjoint_left.mp hdisj hw)
+            · exact hw
+        have hjoinFilt : (join T1 T2).filter (fun C =&gt; w ∈ C)
+            = (T1 ×ˢ T2.filter (fun B =&gt; w ∈ B)).image (fun p =&gt; p.1 ∪ p.2) := by
+          unfold join
+          rw [Finset.filter_image]
+          congr 1
+          ext ⟨A, B⟩
+          simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_union]
+          constructor
+          · rintro ⟨⟨hA, hB⟩, hw⟩
+            refine ⟨hA, ⟨hB, ?_⟩⟩
+            rcases hw with hw | hw
+            · exact absurd hwY (Finset.disjoint_left.mp hdisj (hT1 A hA hw))
+            · exact hw
+          · rintro ⟨hA, ⟨hB, hw⟩⟩
+            exact ⟨⟨hA, hB⟩, Or.inr hw⟩
+        have hInjJoin&#x27; := join_injOn (T2 := T2.filter (fun B =&gt; w ∈ B)) hdisj hT1
+          (fun B hB =&gt; hT2 B (Finset.mem_of_mem_filter _ hB))
+        rw [hjoinFilt, Finset.sum_image hInjJoin&#x27;]
+        have hpfilt : ∀ p ∈ T1 ×ˢ T2.filter (fun B =&gt; w ∈ B), r o (p.1 ∪ p.2) = p1 o p.1 * q1 o p.2 := by
+          rintro ⟨A, B⟩ hpmem
+          simp only [Finset.mem_product, Finset.mem_filter] at hpmem
+          exact hrval o A hpmem.1 B hpmem.2.1
+        rw [Finset.sum_congr rfl hpfilt]
+        rw [Finset.sum_product&#x27; (f := fun x y =&gt; p1 o x * q1 o y)]
+        have hqimage : (T2.image (fun B =&gt; X ∪ B)).filter (fun C =&gt; w ∈ C)
+            = (T2.filter (fun B =&gt; w ∈ X ∪ B)).image (fun B =&gt; X ∪ B) := by
+          rw [Finset.filter_image]
+        have hInjX&#x27; : Set.InjOn (fun B =&gt; X ∪ B)
+            (T2.filter (fun B =&gt; w ∈ X ∪ B) : Set (Finset (Fin n))) := by
+          intro B hB B&#x27; hB&#x27; heq
+          exact hInjX (Finset.mem_of_mem_filter _ (Finset.mem_coe.mp hB))
+            (Finset.mem_of_mem_filter _ (Finset.mem_coe.mp hB&#x27;)) heq
+        rw [hqimage, Finset.sum_image hInjX&#x27;, ← hT2filt]
+        rw [Finset.sum_comm]
+        apply Finset.sum_congr rfl
+        intro B _
+        simp only [hq1_def]
+        rw [← Finset.sum_mul]
+        have : ∑ x ∈ T1, p1 o x = 1 := hp1policy.2 o
+        rw [this]
+        ring
+      rw [heqWS]
+      exact hqval w
+
+/-! ## 3. The pair-signal Bayes-bound identity -/
+
+/-- If `K w o` vanishes outside `{i, j}`, the full-world sum against a prior
+collapses to the two-term sum. -/
+theorem sum_eq_pair_of_support {n m : ℕ} (K : Experiment n m) (pi : Fin n → ℝ) (o : Fin m)
+    {i j : Fin n} (hij : i ≠ j) (hsupp : ∀ w : Fin n, K w o ≠ 0 → w = i ∨ w = j) :
+    ∑ w, pi w * K w o = pi i * K i o + pi j * K j o := by
+  have hsub : ∑ w ∈ ({i, j} : Finset (Fin n)), pi w * K w o = ∑ w, pi w * K w o := by
+    apply Finset.sum_subset (Finset.subset_univ _)
+    intro x _ hx
+    have hxi : x ≠ i := fun h =&gt; hx (by simp [h])
+    have hxj : x ≠ j := fun h =&gt; hx (by simp [h])
+    have hzero : K x o = 0 := by
+      by_contra hne
+      rcases hsupp x hne with h | h
+      · exact hxi h
+      · exact hxj h
+    rw [hzero]; ring
+  rw [← hsub, Finset.sum_pair hij]
+
+/-- **The pair-signal identity, uncovered case.** If `S` covers all worlds,
+signal `o` has support `{i, j}`, and no action of `S` contains both `i` and
+`j`, then the Bayes bound&#x27;s per-signal maximum is the larger of the two
+individual terms. -/
+theorem maxOver_pair_uncovered {n m : ℕ} {K : Experiment n m} (hK : IsExperiment K)
+    {pi : Fin n → ℝ} (hpi : IsPrior pi) {S : Finset (Finset (Fin n))} (o : Fin m)
+    {i j : Fin n} (hij : i ≠ j) (hsupp : ∀ w : Fin n, K w o ≠ 0 → w = i ∨ w = j)
+    (hcovS : ∀ w : Fin n, ∃ A ∈ S, w ∈ A)
+    (hncov : ∀ A ∈ S, ¬ (i ∈ A ∧ j ∈ A)) :
+    maxOver S (fun A =&gt; ∑ w ∈ A, pi w * K w o) = max (pi i * K i o) (pi j * K j o) := by
+  obtain ⟨Ai, hAi, hiAi⟩ := hcovS i
+  obtain ⟨Aj, hAj, hjAj⟩ := hcovS j
+  have hjAi : j ∉ Ai := fun h =&gt; hncov Ai hAi ⟨hiAi, h⟩
+  have hiAj : i ∉ Aj := fun h =&gt; hncov Aj hAj ⟨h, hjAj⟩
+  have hSne : S.Nonempty := ⟨Ai, hAi⟩
+  have hzero_of_ne : ∀ x : Fin n, x ≠ i → x ≠ j → K x o = 0 := by
+    intro x hxi hxj
+    by_contra hne
+    rcases hsupp x hne with h | h
+    · exact hxi h
+    · exact hxj h
+  have hsumAi : ∑ w ∈ Ai, pi w * K w o = pi i * K i o := by
+    apply Finset.sum_eq_single_of_mem i hiAi
+    intro x hx hxi
+    have hxj : x ≠ j := fun h =&gt; hjAi (h ▸ hx)
+    rw [hzero_of_ne x hxi hxj]; ring
+  have hsumAj : ∑ w ∈ Aj, pi w * K w o = pi j * K j o := by
+    apply Finset.sum_eq_single_of_mem j hjAj
+    intro x hx hxj
+    have hxi : x ≠ i := fun h =&gt; hiAj (h ▸ hx)
+    rw [hzero_of_ne x hxi hxj]; ring
+  have hge : max (pi i * K i o) (pi j * K j o) ≤ maxOver S (fun A =&gt; ∑ w ∈ A, pi w * K w o) := by
+    apply max_le
+    · rw [← hsumAi]; exact le_maxOver (f := fun A =&gt; ∑ w ∈ A, pi w * K w o) hAi
+    · rw [← hsumAj]; exact le_maxOver (f := fun A =&gt; ∑ w ∈ A, pi w * K w o) hAj
+  have hle : maxOver S (fun A =&gt; ∑ w ∈ A, pi w * K w o) ≤ max (pi i * K i o) (pi j * K j o) := by
+    unfold maxOver
+    rw [dif_pos hSne]
+    apply Finset.sup&#x27;_le
+    intro A hA
+    by_cases hiA : i ∈ A
+    · have hjA : j ∉ A := fun h =&gt; hncov A hA ⟨hiA, h⟩
+      have heq : ∑ w ∈ A, pi w * K w o = pi i * K i o := by
+        apply Finset.sum_eq_single_of_mem i hiA
+        intro x hx hxi
+        have hxj : x ≠ j := fun h =&gt; hjA (h ▸ hx)
+        rw [hzero_of_ne x hxi hxj]; ring
+      rw [heq]; exact le_max_left _ _
+    · by_cases hjA : j ∈ A
+      · have heq : ∑ w ∈ A, pi w * K w o = pi j * K j o := by
+          apply Finset.sum_eq_single_of_mem j hjA
+          intro x hx hxj
+          have hxi : x ≠ i := fun h =&gt; hiA (h ▸ hx)
+          rw [hzero_of_ne x hxi hxj]; ring
+        rw [heq]; exact le_max_right _ _
+      · have heq : ∑ w ∈ A, pi w * K w o = 0 := by
+          apply Finset.sum_eq_zero
+          intro x _
+          by_cases hxi : x = i
+          · exact absurd (hxi ▸ ‹x ∈ A›) hiA
+          · by_cases hxj : x = j
+            · exact absurd (hxj ▸ ‹x ∈ A›) hjA
+            · rw [hzero_of_ne x hxi hxj]; ring
+        rw [heq]
+        have h0i : (0:ℝ) ≤ pi i * K i o := mul_nonneg (hpi.1 i) (hK.1 i o)
+        exact le_trans h0i (le_max_left _ _)
+  exact le_antisymm hle hge
+
+/-- **The pair-signal Bayes-bound identity, uncovered case.** Under the
+hypotheses of `maxOver_pair_uncovered`, the prior mass of signal `o` not
+captured by the best single action is the smaller of the two terms. -/
+theorem pair_uncovered_loss {n m : ℕ} {K : Experiment n m} (hK : IsExperiment K)
+    {pi : Fin n → ℝ} (hpi : IsPrior pi) {S : Finset (Finset (Fin n))} (o : Fin m)
+    {i j : Fin n} (hij : i ≠ j) (hsupp : ∀ w : Fin n, K w o ≠ 0 → w = i ∨ w = j)
+    (hcovS : ∀ w : Fin n, ∃ A ∈ S, w ∈ A)
+    (hncov : ∀ A ∈ S, ¬ (i ∈ A ∧ j ∈ A)) :
+    (∑ w, pi w * K w o) - maxOver S (fun A =&gt; ∑ w ∈ A, pi w * K w o)
+      = min (pi i * K i o) (pi j * K j o) := by
+  rw [sum_eq_pair_of_support K pi o hij hsupp,
+    maxOver_pair_uncovered hK hpi o hij hsupp hcovS hncov]
+  have := min_add_max (pi i * K i o) (pi j * K j o)
+  linarith
+
+/-- **The pair-signal identity, covered case.** If some action of `S`
+contains both `i` and `j`, and signal `o` has support `{i, j}`, the Bayes
+bound&#x27;s per-signal maximum is the full sum: the loss `l_o` is zero. -/
+theorem maxOver_pair_covered {n m : ℕ} {K : Experiment n m} (hK : IsExperiment K)
+    {pi : Fin n → ℝ} (hpi : IsPrior pi) {S : Finset (Finset (Fin n))} (o : Fin m)
+    {i j : Fin n} (hij : i ≠ j) (hsupp : ∀ w : Fin n, K w o ≠ 0 → w = i ∨ w = j)
+    {A0 : Finset (Fin n)} (hA0 : A0 ∈ S) (hiA0 : i ∈ A0) (hjA0 : j ∈ A0) :
+    maxOver S (fun A =&gt; ∑ w ∈ A, pi w * K w o) = pi i * K i o + pi j * K j o := by
+  have hSne : S.Nonempty := ⟨A0, hA0⟩
+  have hij_sub : ({i, j} : Finset (Fin n)) ⊆ A0 := by
+    intro x hx
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+    rcases hx with rfl | rfl
+    · exact hiA0
+    · exact hjA0
+  have hsumA0 : ∑ w ∈ A0, pi w * K w o = pi i * K i o + pi j * K j o := by
+    rw [← Finset.sum_pair (f := fun w =&gt; pi w * K w o) hij]
+    symm
+    apply Finset.sum_subset hij_sub
+    intro x _ hxij
+    have hxi : x ≠ i := fun h =&gt; hxij (by simp [h])
+    have hxj : x ≠ j := fun h =&gt; hxij (by simp [h])
+    have hzero : K x o = 0 := by
+      by_contra hne
+      rcases hsupp x hne with h | h
+      · exact hxi h
+      · exact hxj h
+    rw [hzero]; ring
+  have hle : ∀ A ∈ S, ∑ w ∈ A, pi w * K w o ≤ pi i * K i o + pi j * K j o := by
+    intro A _
+    rw [← sum_eq_pair_of_support K pi o hij hsupp]
+    apply Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ A)
+    intro x _ _
+    exact mul_nonneg (hpi.1 x) (hK.1 x o)
+  have hge : pi i * K i o + pi j * K j o ≤ maxOver S (fun A =&gt; ∑ w ∈ A, pi w * K w o) :=
+    hsumA0 ▸ le_maxOver (f := fun A =&gt; ∑ w ∈ A, pi w * K w o) hA0
+  have hle2 : maxOver S (fun A =&gt; ∑ w ∈ A, pi w * K w o) ≤ pi i * K i o + pi j * K j o := by
+    unfold maxOver
+    rw [dif_pos hSne]
+    exact Finset.sup&#x27;_le hSne _ hle
+  exact le_antisymm hle2 hge
+
+/-! ## 4. The key inequality of the reduction -/
+
+/-- The `lambda`-range facts common to both bounds: from the separation
+condition `c + P(lambda) &gt; lambda ≥ c + Q(lambda)`, `lambda` is squeezed
+into `(d(1-eps), d(1+eps))`, hence below `1`, and the `(1-lambda)^+` term
+simplifies. Pure real arithmetic, independent of `T`, `kappa`, `sigma`. -/
+theorem facts_ABC {d eps lambda c : ℝ} (hd0 : 0 &lt; d) (hd1 : d ≤ 1/4)
+    (hepspos : 0 &lt; eps) (hepsle : eps ≤ 1/8)
+    (hcP : c + max 0 ((d*(1+eps) - lambda)/2) &gt; lambda)
+    (hQc : lambda ≥ c + max 0 (d - lambda)) :
+    lambda &lt; d * (1 + eps) ∧ lambda &gt; d * (1 - eps) ∧ lambda &lt; 1 ∧
+      max 0 (1 - lambda) = 1 - lambda := by
+  have hQnn : 0 ≤ max 0 (d - lambda) := le_max_left 0 _
+  have hPQ : max 0 ((d*(1+eps)-lambda)/2) &gt; max 0 (d - lambda) := by linarith
+  have hPpos : 0 &lt; max 0 ((d*(1+eps)-lambda)/2) := lt_of_le_of_lt hQnn hPQ
+  have hxpos : 0 &lt; (d*(1+eps) - lambda)/2 := by
+    by_contra hcon
+    push Not at hcon
+    rw [max_eq_left hcon] at hPpos
+    exact absurd hPpos (lt_irrefl 0)
+  have hFactA : lambda &lt; d * (1 + eps) := by linarith
+  have hPeqx : max 0 ((d*(1+eps)-lambda)/2) = (d*(1+eps) - lambda)/2 := max_eq_right (le_of_lt hxpos)
+  have hFactB : lambda &gt; d * (1 - eps) := by
+    rcases le_or_gt lambda d with hcase | hcase
+    · have hQeq : max 0 (d - lambda) = d - lambda := max_eq_right (by linarith)
+      rw [hPeqx, hQeq] at hPQ
+      nlinarith
+    · nlinarith
+  have hd1eps_lt1 : d * (1+eps) &lt; 1 := by nlinarith
+  have hlambda_lt1 : lambda &lt; 1 := lt_trans hFactA hd1eps_lt1
+  have hFactC : max 0 (1 - lambda) = 1 - lambda := max_eq_right (by linarith)
+  exact ⟨hFactA, hFactB, hlambda_lt1, hFactC⟩
+
+/-- The reduction&#x27;s upper bound on `sigma`, isolated as pure arithmetic once
+`lambda`&#x27;s range and the cleared-denominator form of `c ≤ lambda` are known. -/
+theorem sigma_upper_bound {d T eps sigma lambda : ℝ}
+    (hd0 : 0 &lt; d) (hd1 : d ≤ 1/4) (hT : 1 ≤ T)
+    (hTeps : T * eps = 1/8) (hepspos : 0 &lt; eps)
+    (hsigma : 0 ≤ sigma) (hlambda1 : lambda &lt; 1)
+    (hFactA : lambda &lt; d * (1 + eps))
+    (hmain : d * sigma * (1 - lambda) ≤ lambda * (T * (1 - d))) :
+    sigma &lt; T + 1 := by
+  have hTpos : (0:ℝ) &lt; T := lt_of_lt_of_le one_pos hT
+  have hdenom1_pos : 0 &lt; T*(1-d) + d*sigma := by nlinarith
+  have hup1 : d*sigma ≤ lambda*(T*(1-d) + d*sigma) := by nlinarith
+  have hup2 : 8*T*lambda &lt; d*(8*T+1) := by nlinarith [hTeps, hFactA, hTpos]
+  have hDenomPos : 0 &lt; 8*T - (8*T+1)*d := by nlinarith
+  have hcross : d*sigma*(8*T) &lt; d*(8*T+1)*(T*(1-d)+d*sigma) := by
+    have hlt : d*sigma / (T*(1-d)+d*sigma) &lt; d*(8*T+1)/(8*T) := by
+      have hle1 : d*sigma / (T*(1-d)+d*sigma) ≤ lambda := by
+        rw [div_le_iff₀ hdenom1_pos]; linarith [hup1]
+      have hlt2 : lambda &lt; d*(8*T+1)/(8*T) := by
+        rw [lt_div_iff₀ (by positivity : (0:ℝ) &lt; 8*T)]; linarith [hup2]
+      linarith [hle1, hlt2]
+    rw [div_lt_div_iff₀ hdenom1_pos (by positivity : (0:ℝ) &lt; 8*T)] at hlt
+    linarith [hlt]
+  have hineq : sigma*(8*T - (8*T+1)*d) &lt; (8*T+1)*T*(1-d) := by nlinarith [hcross, hd0]
+  have hfinal : (8*T+1)*T*(1-d) ≤ (T+1)*(8*T - (8*T+1)*d) := by nlinarith [hd1, hT, hd0]
+  nlinarith [hineq, hfinal, hDenomPos]
+
+/-- The reduction&#x27;s lower bound on `sigma`, isolated as pure arithmetic once
+`lambda`&#x27;s range and the cleared-denominator form of `c &gt; d(1-2eps)` are
+known. -/
+theorem sigma_lower_bound {d T eps sigma lambda : ℝ}
+    (hd0 : 0 &lt; d) (hd1 : d ≤ 1/4) (hT : 1 ≤ T)
+    (hTeps : T * eps = 1/8) (hepspos : 0 &lt; eps)
+    (hlambda1 : lambda &lt; 1)
+    (hFactB : lambda &gt; d * (1 - eps))
+    (hmain : d * (1 - 2*eps) * (T*(1-d)) &lt; d * sigma * (1 - lambda)) :
+    T - 1 &lt; sigma := by
+  have hTpos : (0:ℝ) &lt; T := lt_of_lt_of_le one_pos hT
+  have hTeps2 : T * (1 - 2*eps) = T - 1/4 := by nlinarith [hTeps]
+  have hmain&#x27; : d * ((1-2*eps)*(T*(1-d))) &lt; d * (sigma*(1-lambda)) := by nlinarith [hmain]
+  have hstep : (1-2*eps)*(T*(1-d)) &lt; sigma*(1-lambda) := lt_of_mul_lt_mul_left hmain&#x27; (le_of_lt hd0)
+  have heq : (1-2*eps)*(T*(1-d)) = (T-1/4)*(1-d) := by linear_combination (1-d) * hTeps2
+  have hmain2 : sigma * (1 - lambda) &gt; (T - 1/4) * (1-d) := by rw [heq] at hstep; linarith
+  have hlam_lt : 1 - lambda &lt; 1 - d*(1-eps) := by linarith
+  have hDpos : 0 &lt; 1 - d*(1-eps) := by nlinarith
+  have h1mlam_pos : 0 &lt; 1 - lambda := by linarith
+  have hCpos : 0 &lt; (T - 1/4) * (1-d) := by nlinarith
+  have step1 : sigma &gt; (T-1/4)*(1-d) / (1 - lambda) := by
+    rw [gt_iff_lt, div_lt_iff₀ h1mlam_pos]; nlinarith [hmain2]
+  have step2 : (T-1/4)*(1-d) / (1 - lambda) &gt; (T-1/4)*(1-d) / (1 - d*(1-eps)) :=
+    div_lt_div_of_pos_left hCpos h1mlam_pos hlam_lt
+  have step3 : (T-1/4)*(1-d) / (1 - d*(1-eps)) ≥ T - 1 := by
+    rw [ge_iff_le, le_div_iff₀ hDpos]
+    nlinarith [hTeps, hd0, hd1, hT, hepspos]
+  linarith [step1, step2, step3]
+
+/-- **The key inequality of the reduction** (`complexity/REPORT.md`,
+Section 5, &quot;Separation forces an exact subset&quot;). For `d ∈ (0, 1/4]`,
+`T ≥ 1`, `eps = 1/(8T)`, `kappa = d/(T(1-d))`, `sigma ≥ 0`, `lambda ≥ 0`,
+with `P(lambda) = max(0, (d(1+eps)-lambda)/2)`, `Q(lambda) = max(0, d-lambda)`
+and `c(lambda) = kappa sigma max(0, 1-lambda)`: if `c + P &gt; lambda ≥ c + Q`
+then `T - 1 &lt; sigma &lt; T + 1`. Pure real arithmetic; no reference to
+experiments, policies, or the WCS order. -/
+theorem key_inequality {d T eps kappa sigma lambda : ℝ}
+    (hd0 : 0 &lt; d) (hd1 : d ≤ 1/4) (hT : 1 ≤ T)
+    (heps : eps = 1 / (8*T)) (hkappa : kappa = d / (T * (1 - d)))
+    (hsigma : 0 ≤ sigma) (hlambda : 0 ≤ lambda)
+    (hcP : kappa * sigma * max 0 (1 - lambda) + max 0 ((d*(1+eps) - lambda)/2) &gt; lambda)
+    (hQc : lambda ≥ kappa * sigma * max 0 (1 - lambda) + max 0 (d - lambda)) :
+    T - 1 &lt; sigma ∧ sigma &lt; T + 1 := by
+  have hTpos : (0:ℝ) &lt; T := lt_of_lt_of_le one_pos hT
+  have hepspos : 0 &lt; eps := by rw [heps]; positivity
+  have hepsle : eps ≤ 1/8 := by
+    rw [heps, div_le_div_iff₀ (by positivity) (by norm_num)]
+    nlinarith
+  have hTeps : T * eps = 1/8 := by rw [heps]; field_simp
+  have hTd_pos : 0 &lt; T * (1 - d) := by nlinarith
+  obtain ⟨hFactA, hFactB, hlambda_lt1, hFactC⟩ :=
+    facts_ABC hd0 hd1 hepspos hepsle hcP hQc
+  rw [hFactC] at hcP hQc
+  have hkappa_cancel : kappa * (T * (1-d)) = d := by
+    rw [hkappa]; exact div_mul_cancel₀ d (ne_of_gt hTd_pos)
+  refine ⟨?_, ?_⟩
+  · have hcval_gt : kappa * sigma * (1 - lambda) &gt; d * (1 - 2*eps) := by
+      have hPeqx : max 0 ((d*(1+eps)-lambda)/2) = (d*(1+eps) - lambda)/2 :=
+        max_eq_right (by linarith [hFactA])
+      rw [hPeqx] at hcP
+      nlinarith [hcP, hFactB]
+    have hmain : d * (1 - 2*eps) * (T*(1-d)) &lt; d * sigma * (1 - lambda) := by
+      have hstep : kappa * sigma * (1-lambda) * (T*(1-d)) &gt; d * (1-2*eps) * (T*(1-d)) :=
+        mul_lt_mul_of_pos_right hcval_gt hTd_pos
+      have hcancel : kappa * sigma * (1 - lambda) * (T * (1 - d)) = d * sigma * (1 - lambda) := by
+        calc kappa * sigma * (1 - lambda) * (T * (1 - d))
+            = kappa * (T * (1-d)) * (sigma * (1 - lambda)) := by ring
+          _ = d * (sigma * (1 - lambda)) := by rw [hkappa_cancel]
+          _ = d * sigma * (1 - lambda) := by ring
+      linarith [hstep, hcancel]
+    exact sigma_lower_bound hd0 hd1 hT hTeps hepspos hlambda_lt1 hFactB hmain
+  · have hcval_le : kappa * sigma * (1 - lambda) ≤ lambda := by
+      have hQnn : 0 ≤ max 0 (d - lambda) := le_max_left 0 _
+      linarith [hQc]
+    have hmain : d * sigma * (1 - lambda) ≤ lambda * (T * (1 - d)) := by
+      have hstep : kappa * sigma * (1-lambda) * (T*(1-d)) ≤ lambda * (T*(1-d)) :=
+        mul_le_mul_of_nonneg_right hcval_le (le_of_lt hTd_pos)
+      have hcancel : kappa * sigma * (1 - lambda) * (T * (1 - d)) = d * sigma * (1 - lambda) := by
+        calc kappa * sigma * (1 - lambda) * (T * (1 - d))
+            = kappa * (T * (1-d)) * (sigma * (1 - lambda)) := by ring
+          _ = d * (sigma * (1 - lambda)) := by rw [hkappa_cancel]
+          _ = d * sigma * (1 - lambda) := by ring
+      linarith [hstep, hcancel]
+    exact sigma_upper_bound hd0 hd1 hT hTeps hepspos hsigma hlambda_lt1 hFactA hmain
+
+/-- **Converse witness.** `sigma = T`, `lambda = d` satisfy the two
+inequalities of `key_inequality`: the yes-instance separating witness of
+`complexity/REPORT.md`, Section 5 (&quot;If `sigma = T`, take `lambda = d`&quot;). -/
+theorem key_inequality_witness {d T eps kappa : ℝ}
+    (hd0 : 0 &lt; d) (hd1 : d ≤ 1/4) (hT : 1 ≤ T)
+    (heps : eps = 1 / (8*T)) (hkappa : kappa = d / (T * (1 - d))) :
+    kappa * T * max 0 (1 - d) + max 0 ((d*(1+eps) - d)/2) &gt; d ∧
+      d ≥ kappa * T * max 0 (1 - d) + max 0 (d - d) := by
+  have hTpos : (0:ℝ) &lt; T := lt_of_lt_of_le one_pos hT
+  have hepspos : 0 &lt; eps := by rw [heps]; positivity
+  have hd_lt1 : d &lt; 1 := by linarith
+  have hmax1d : max 0 (1 - d) = 1 - d := max_eq_right (by linarith)
+  have hcancel : kappa * T * (1-d) = d := by
+    rw [hkappa]
+    have hTd_pos : 0 &lt; T * (1 - d) := by nlinarith
+    calc d / (T*(1-d)) * T * (1-d) = d / (T*(1-d)) * (T*(1-d)) := by ring
+      _ = d := div_mul_cancel₀ d (ne_of_gt hTd_pos)
+  rw [hmax1d, hcancel]
+  have hxpos : 0 &lt; (d*(1+eps) - d)/2 := by nlinarith [mul_pos hd0 hepspos]
+  have hmaxx : max 0 ((d*(1+eps) - d)/2) = (d*(1+eps) - d)/2 := max_eq_right (le_of_lt hxpos)
+  rw [hmaxx]
+  have hmaxdd : max 0 (d - d) = (0:ℝ) := by norm_num
+  rw [hmaxdd]
+  constructor
+  · nlinarith [mul_pos hd0 hepspos]
+  · linarith
+
+/-! ## 5. A star certificate: an exact non-dominance instance
+
+The instance `s = (3,5,7)`, `T = 8` from
+`book/research/wcs/complexity/star_certificates.json`: five worlds, six
+signals, exact rational entries. `S5 = {{0,3},{1,2,3,4}}` is the separating
+task from that file&#x27;s `relation` field. -/
+namespace StarCertificateExample
+
+
+noncomputable def L5 : Experiment 5 6 := !![
+  3/52, 5/52, 7/52, 2/15, 451/780, 0;
+  1, 0, 0, 0, 0, 0;
+  0, 1, 0, 0, 0, 0;
+  0, 0, 1, 0, 0, 0;
+  0, 0, 0, 2/15, 0, 13/15]
+
+def S5 : Finset (Finset (Fin 5)) := {({0,3} : Finset (Fin 5)), ({1,2,3,4} : Finset (Fin 5))}
+
+noncomputable def pA0 : Fin 6 → ℝ := ![2/15, 2/15, 1, 1, 1, 0]
+noncomputable def pA1 : Fin 6 → ℝ := ![13/15, 13/15, 0, 0, 0, 1]
+
+noncomputable def Lpolicy5 : Fin 6 → Finset (Fin 5) → ℝ :=
+  fun o A =&gt; if A = ({0,3} : Finset (Fin 5)) then pA0 o
+             else if A = ({1,2,3,4} : Finset (Fin 5)) then pA1 o
+             else 0
+
+theorem hA0ne1 : ({0,3} : Finset (Fin 5)) ≠ ({1,2,3,4} : Finset (Fin 5)) := by decide
+
+theorem Lpolicy5_A0 : ∀ o, Lpolicy5 o ({0,3} : Finset (Fin 5)) = pA0 o := by
+  intro o; simp [Lpolicy5]
+
+theorem Lpolicy5_A1 : ∀ o, Lpolicy5 o ({1,2,3,4} : Finset (Fin 5)) = pA1 o := by
+  intro o; simp [Lpolicy5, hA0ne1.symm]
+
+theorem isPolicy_Lpolicy5 : IsPolicy S5 Lpolicy5 := by
+  constructor
+  · intro o A hA
+    simp only [S5, Finset.mem_insert, Finset.mem_singleton] at hA
+    rcases hA with rfl | rfl
+    · rw [Lpolicy5_A0]; fin_cases o &lt;;&gt; norm_num [pA0]
+    · rw [Lpolicy5_A1]; fin_cases o &lt;;&gt; norm_num [pA1]
+  · intro o
+    simp only [S5]
+    rw [Finset.sum_pair hA0ne1, Lpolicy5_A0, Lpolicy5_A1]
+    fin_cases o &lt;;&gt; norm_num [pA0, pA1]
+
+theorem worldSuccess_L5_0 : worldSuccess L5 S5 Lpolicy5 0 = 13/15 := by
+  unfold worldSuccess
+  have hfilt : S5.filter (fun A =&gt; (0:Fin 5) ∈ A) = {({0,3} : Finset (Fin 5))} := by
+    apply Finset.ext
+    intro A
+    simp only [S5, Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton]
+    constructor
+    · rintro ⟨rfl | rfl, hmem⟩
+      · rfl
+      · exfalso; revert hmem; decide
+    · rintro rfl
+      exact ⟨Or.inl rfl, by decide⟩
+  simp only [hfilt, Finset.sum_singleton, Lpolicy5_A0]
+  rw [Fin.sum_univ_six]
+  simp [L5, pA0]; norm_num
+
+theorem worldSuccess_L5_1 : worldSuccess L5 S5 Lpolicy5 1 = 13/15 := by
+  unfold worldSuccess
+  have hfilt : S5.filter (fun A =&gt; (1:Fin 5) ∈ A) = {({1,2,3,4} : Finset (Fin 5))} := by
+    apply Finset.ext
+    intro A
+    simp only [S5, Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton]
+    constructor
+    · rintro ⟨rfl | rfl, hmem⟩
+      · exfalso; revert hmem; decide
+      · rfl
+    · rintro rfl
+      exact ⟨Or.inr rfl, by decide⟩
+  simp only [hfilt, Finset.sum_singleton, Lpolicy5_A1]
+  rw [Fin.sum_univ_six]
+  simp [L5, pA1]
+
+theorem worldSuccess_L5_2 : worldSuccess L5 S5 Lpolicy5 2 = 13/15 := by
+  unfold worldSuccess
+  have hfilt : S5.filter (fun A =&gt; (2:Fin 5) ∈ A) = {({1,2,3,4} : Finset (Fin 5))} := by
+    apply Finset.ext
+    intro A
+    simp only [S5, Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton]
+    constructor
+    · rintro ⟨rfl | rfl, hmem⟩
+      · exfalso; revert hmem; decide
+      · rfl
+    · rintro rfl
+      exact ⟨Or.inr rfl, by decide⟩
+  simp only [hfilt, Finset.sum_singleton, Lpolicy5_A1]
+  rw [Fin.sum_univ_six]
+  simp [L5, pA1]
+
+theorem worldSuccess_L5_3 : worldSuccess L5 S5 Lpolicy5 3 = 1 := by
+  unfold worldSuccess
+  have hfilt : S5.filter (fun A =&gt; (3:Fin 5) ∈ A) = S5 := by
+    apply Finset.filter_true_of_mem
+    intro A hA
+    simp only [S5, Finset.mem_insert, Finset.mem_singleton] at hA
+    rcases hA with rfl | rfl &lt;;&gt; decide
+  rw [hfilt]
+  have hsum1 : ∀ o, ∑ A ∈ S5, Lpolicy5 o A = 1 := isPolicy_Lpolicy5.2
+  simp only [hsum1]
+  rw [Fin.sum_univ_six]
+  simp [L5]
+
+theorem worldSuccess_L5_4 : worldSuccess L5 S5 Lpolicy5 4 = 13/15 := by
+  unfold worldSuccess
+  have hfilt : S5.filter (fun A =&gt; (4:Fin 5) ∈ A) = {({1,2,3,4} : Finset (Fin 5))} := by
+    apply Finset.ext
+    intro A
+    simp only [S5, Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton]
+    constructor
+    · rintro ⟨rfl | rfl, hmem⟩
+      · exfalso; revert hmem; decide
+      · rfl
+    · rintro rfl
+      exact ⟨Or.inr rfl, by decide⟩
+  simp only [hfilt, Finset.sum_singleton, Lpolicy5_A1]
+  rw [Fin.sum_univ_six]
+  simp [L5, pA1]
+
+theorem guarantees_L5_S5 : Guarantees L5 S5 (13/15) := by
+  refine ⟨Lpolicy5, isPolicy_Lpolicy5, ?_⟩
+  intro w
+  fin_cases w
+  · exact le_of_eq worldSuccess_L5_0.symm
+  · exact le_of_eq worldSuccess_L5_1.symm
+  · exact le_of_eq worldSuccess_L5_2.symm
+  · rw [show (⟨3, by decide⟩ : Fin 5) = (3 : Fin 5) from rfl, worldSuccess_L5_3]; norm_num
+  · exact le_of_eq worldSuccess_L5_4.symm
+
+
+noncomputable def K5 : Experiment 5 6 := !![
+  3/52, 5/52, 7/52, 13/192, 1607/2496, 0;
+  1, 0, 0, 0, 0, 0;
+  0, 1, 0, 0, 0, 0;
+  0, 0, 1, 0, 0, 0;
+  0, 0, 0, 13/96, 0, 83/96]
+
+theorem isExperiment_K5 : IsExperiment K5 :=
+  ⟨by intro w o; fin_cases w &lt;;&gt; fin_cases o &lt;;&gt; norm_num [K5],
+   by intro w; fin_cases w &lt;;&gt; simp [K5, Fin.sum_univ_six] &lt;;&gt; norm_num⟩
+
+theorem isExperiment_L5 : IsExperiment L5 :=
+  ⟨by intro w o; fin_cases w &lt;;&gt; fin_cases o &lt;;&gt; norm_num [L5],
+   by intro w; fin_cases w &lt;;&gt; simp [L5, Fin.sum_univ_six] &lt;;&gt; norm_num⟩
+
+noncomputable def Kprior5 : Fin 5 → ℝ := ![26/43, 3/86, 5/86, 0, 13/43]
+
+theorem isPrior_Kprior5 : IsPrior Kprior5 := by
+  refine ⟨?_, ?_⟩
+  · intro w; fin_cases w &lt;;&gt; norm_num [Kprior5]
+  · simp [Kprior5, Fin.sum_univ_five]; norm_num
+
+theorem bayesBound_K5_S5 : bayesBound K5 Kprior5 S5 = 3575/4128 := by
+  have hS5ne : (S5 : Finset (Finset (Fin 5))).Nonempty := ⟨{0,3}, by simp [S5]⟩
+  unfold bayesBound maxOver
+  simp only [dif_pos hS5ne]
+  have hsup : ∀ o : Fin 6, S5.sup&#x27; hS5ne (fun A =&gt; ∑ w ∈ A, Kprior5 w * K5 w o) =
+      max (∑ w ∈ ({0,3} : Finset (Fin 5)), Kprior5 w * K5 w o)
+        (∑ w ∈ ({1,2,3,4} : Finset (Fin 5)), Kprior5 w * K5 w o) := by
+    intro o
+    simp [S5, Finset.sup&#x27;_insert, Finset.sup&#x27;_singleton]
+  simp only [hsup]
+  rw [Fin.sum_univ_six]
+  simp [K5, Kprior5]
+  norm_num [max_def]
+
+/-- **Every level `K5` guarantees on `S5` is at most `3575/4128`.** -/
+theorem le_bound_K5_S5 {t : ℝ} (h : Guarantees K5 S5 t) : t ≤ 3575/4128 := by
+  obtain ⟨p, hp, hval⟩ := h
+  have hwd := weak_duality (K := K5) hp isPrior_Kprior5 hval
+  rwa [bayesBound_K5_S5] at hwd
+
+/-- **The star certificate: `K5` does not dominate `L5`.** `L5` guarantees
+`13/15` on `S5`, but every level `K5` guarantees on `S5` is at most
+`3575/4128 &lt; 13/15`. -/
+theorem not_dominates_K5_L5 : ¬ Dominates K5 L5 := by
+  intro hdom
+  have h1315 : Guarantees K5 S5 (13/15) := hdom S5 (13/15) guarantees_L5_S5
+  have hle := le_bound_K5_S5 h1315
+  norm_num at hle
+
+end StarCertificateExample
+
+end HardProblems.WorstCaseSuccessExtended
 </code></pre></details>
 </div>
 </section>
