@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data: blob:; script-src 'sha256-ARqgGK/UDBjYp7HReXHx6g0q6s5cVsV7m8sFJV/TUns=' https://cdnjs.cloudflare.com; connect-src https://0.peerjs.com wss://0.peerjs.com https://turn.4st.space; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data: blob:; script-src 'sha256-qLneGDKIGlztqG6wqa44HYjURrKUQwx9SbEE7uVsNw8=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; connect-src https://0.peerjs.com wss://0.peerjs.com https://turn.4st.space; base-uri 'none'; form-action 'none'">
   <title>Direct link</title>
   <style>
     :root { color-scheme:light dark; --bg:#f5f5f3; --surface:#fff; --text:#141518; --muted:#6c7178; --line:rgba(0,0,0,.08); --accent:#2563eb; --them:#e9e9e6; --good:#16a34a; --wait:#d97706; --bad:#dc2626; --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace }
@@ -83,6 +83,13 @@
     body:not(.paired) .pair-body { padding:0 }
     body:not(.paired) .recovery { border:0; order:3 }
     body:not(.paired) .warn { order:-1 }
+    .actions { display:flex; gap:.5rem; flex-wrap:wrap; justify-content:center }
+    .scanner { position:fixed; inset:0; z-index:10; background:#000; display:flex; flex-direction:column; align-items:center; justify-content:center }
+    .scanner video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover }
+    .scan-frame { position:relative; width:min(70vw,280px); aspect-ratio:1; border-radius:24px; border:2px solid rgba(255,255,255,.9); box-shadow:0 0 0 100vmax rgba(0,0,0,.45) }
+    .scan-hint { position:relative; margin:1.25rem 1.5rem 0; padding:.45rem .9rem; border-radius:999px; background:rgba(0,0,0,.6); color:#fff; font-size:.92rem; text-align:center }
+    .scan-hint:empty { display:none }
+    .scan-close { position:absolute; bottom:calc(1.5rem + env(safe-area-inset-bottom)); color:#fff; border-color:rgba(255,255,255,.4); background:rgba(0,0,0,.35) }
   </style>
 </head>
 <body>
@@ -96,7 +103,7 @@
         <div class="step" id="stepQR">
           <div class="qr-card"><div id="qr" role="img" aria-label="QR code for the private link"></div></div>
           <input type="text" id="url" class="sr-only" spellcheck="false" autocomplete="off" readonly aria-label="Private link">
-          <button class="ghost" id="copy" type="button">Copy link</button>
+          <div class="actions"><button class="ghost" id="copy" type="button">Copy link</button><button class="ghost" id="scan" type="button" hidden>Scan a code</button></div>
           <p class="fine" id="copyStatus" role="status"></p>
           <details class="fine"><summary>Connection details</summary><p>Pairing ID: <span id="code"></span></p><p>Safety code: <span id="fpHost"></span></p><p>Compare the safety code on both screens if needed. Messages disappear when you reload.</p></details>
         </div>
@@ -107,6 +114,12 @@
     <div class="log" id="log" role="log" aria-live="polite" aria-relevant="additions"><p class="empty" id="empty">Messages and files you send will appear here.</p></div>
     <div class="composer"><button class="icon" id="attach" type="button" disabled aria-label="Send a file" title="Send a file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.4 11.05l-8.5 8.5a5.5 5.5 0 01-7.78-7.78l8.85-8.85a3.5 3.5 0 014.95 4.95l-8.86 8.85a1.5 1.5 0 01-2.12-2.12l8.5-8.5"/></svg></button><input type="file" id="file" multiple hidden><label class="sr-only" for="input">Message</label><textarea id="input" rows="1" placeholder="Message" maxlength="4000" disabled></textarea><button class="icon send" id="send" type="button" disabled aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
   </main>
+  <div class="scanner" id="scanner" role="dialog" aria-modal="true" aria-label="Scan a Direct link code" hidden>
+    <video id="scanVideo" playsinline muted></video>
+    <div class="scan-frame" aria-hidden="true"></div>
+    <p class="scan-hint" id="scanHint" role="status"></p>
+    <button class="ghost scan-close" id="scanClose" type="button">Cancel</button>
+  </div>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js" integrity="sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR" crossorigin="anonymous"></script>
   <script>
@@ -125,9 +138,11 @@
   var MAX_FILE_NAME = 120;
   var BUFFER_HIGH = 1024 * 1024;           // pause chunking while this much is queued in the channel
   var ICE_URL = "https://turn.4st.space/ice";
+  var JSQR_URL = "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js";   // byte-identical to the npm 1.4.0 tarball
+  var JSQR_SRI = "sha384-b5Ya4Bq3qCyz39m2ISh+4DxjAIljdeFwK/BsXLuj9gugaNwAcj/ia15fxNZL9Nlx";
   var HELLO = PROTOCOL + "/hello";
   var el = {};
-  ["state","stateText","warn","pair","pairBar","stepAsk","stepQR","qr","code","url","fpHost","log","empty","input","send","guestHelp","copy","copyStatus","recovery","recoveryText","retry","newLink","endLink","attach","file","shell"].forEach(function (id) { el[id] = document.getElementById(id); });
+  ["state","stateText","warn","pair","pairBar","stepAsk","stepQR","qr","code","url","fpHost","log","empty","input","send","guestHelp","copy","copyStatus","recovery","recoveryText","retry","newLink","endLink","attach","file","shell","scan","scanner","scanVideo","scanHint","scanClose"].forEach(function (id) { el[id] = document.getElementById(id); });
   var peer = null, conns = [], qr = null, isHost = true, myCode = "", key = null, fingerprint = "", retries = 0, sending = false, retryTimer = null, ended = false, fileQueue = [], fileBusy = false;
 
   function randomBytes(n) { var b = new Uint8Array(n); crypto.getRandomValues(b); return b; }
@@ -449,6 +464,79 @@
   el.input.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
   el.input.addEventListener("input", function () { el.input.style.height="auto"; el.input.style.height=Math.min(el.input.scrollHeight,112) + "px"; refreshComposer(); });
   el.pairBar.addEventListener("click", function () { collapsePair(!el.pair.classList.contains("collapsed")); });
+  // In-page scanner for phones whose camera app does not read QR codes. Only a Direct link URL for this page is
+  // accepted, so a scanned code can never send someone to another site.
+  var scanStream = null, scanRaf = 0, scanCanvas = null;
+  function secretFromCode(text) {
+    var u; try { u = new URL(text); } catch (_) { return null; }
+    var secret = u.hash.replace(/^#/, "");
+    return u.origin === location.origin && u.pathname === location.pathname && validSecret(secret) ? secret : null;
+  }
+  // Native BarcodeDetector where the browser has it (Android Chrome); jsQR, loaded on first use, everywhere else (iOS).
+  function loadDecoder() {
+    if (!("BarcodeDetector" in window)) return loadJsQR();
+    return BarcodeDetector.getSupportedFormats().then(function (formats) {
+      if (formats.indexOf("qr_code") < 0) throw new Error("no qr");
+      var detector = new BarcodeDetector({ formats:["qr_code"] });
+      return function (video) { return detector.detect(video).then(function (r) { return r.length ? r[0].rawValue : null; }); };
+    }).catch(loadJsQR);
+  }
+  function loadJsQR() {
+    return new Promise(function (resolve, reject) {
+      if (window.jsQR) { resolve(); return; }
+      var s = document.createElement("script"); s.src = JSQR_URL; s.integrity = JSQR_SRI; s.crossOrigin = "anonymous";
+      s.onload = function () { if (window.jsQR) resolve(); else reject(new Error("decoder")); };
+      s.onerror = function () { reject(new Error("decoder")); };
+      document.head.appendChild(s);
+    }).then(function () {
+      scanCanvas = scanCanvas || document.createElement("canvas");
+      var ctx = scanCanvas.getContext("2d", { willReadFrequently:true });
+      return function (video) {
+        var w = video.videoWidth, h = video.videoHeight; if (!w || !h) return Promise.resolve(null);
+        var k = Math.min(1, 640 / Math.max(w, h)); scanCanvas.width = Math.round(w * k); scanCanvas.height = Math.round(h * k);
+        ctx.drawImage(video, 0, 0, scanCanvas.width, scanCanvas.height);
+        var img = ctx.getImageData(0, 0, scanCanvas.width, scanCanvas.height), code = window.jsQR(img.data, img.width, img.height, { inversionAttempts:"dontInvert" });
+        return Promise.resolve(code ? code.data : null);
+      };
+    });
+  }
+  function stopScan() {
+    cancelAnimationFrame(scanRaf); scanRaf = 0;
+    if (scanStream) { scanStream.getTracks().forEach(function (t) { t.stop(); }); scanStream = null; }
+    el.scanVideo.srcObject = null;
+    if (!el.scanner.hidden) { el.scanner.hidden = true; el.scan.focus(); }
+  }
+  function startScan() {
+    warn(""); el.scanner.hidden = false; el.scanHint.textContent = "Starting camera…";
+    Promise.all([navigator.mediaDevices.getUserMedia({ video:{ facingMode:"environment" }, audio:false }), loadDecoder()]).then(function (r) {
+      if (el.scanner.hidden) { r[0].getTracks().forEach(function (t) { t.stop(); }); return; }
+      scanStream = r[0]; var decode = r[1], busy = false, lastBad = "";
+      el.scanVideo.srcObject = scanStream;
+      return el.scanVideo.play().then(function () {
+        el.scanHint.textContent = "Point the camera at the code on the other screen";
+        (function tick() {
+          if (!scanStream) return;
+          if (!busy && el.scanVideo.readyState >= 2) {
+            busy = true;
+            decode(el.scanVideo).then(function (text) {
+              busy = false; if (!text || !scanStream) return;
+              var secret = secretFromCode(text);
+              if (secret) { stopScan(); location.hash = secret; return; }   // the hashchange handler reloads into the link
+              if (text !== lastBad) { lastBad = text; el.scanHint.textContent = "That isn’t a Direct link code. Scan the code on the other screen."; }
+            }).catch(function () { busy = false; });
+          }
+          scanRaf = requestAnimationFrame(tick);
+        })();
+      });
+    }).catch(function (err) {
+      var denied = err && (err.name === "NotAllowedError" || err.name === "SecurityError");
+      stopScan(); warn(denied ? "Camera access was blocked. Allow the camera for this site and try again." : "The scanner couldn’t start on this device.");
+    });
+  }
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) el.scan.hidden = false;
+  el.scan.addEventListener("click", startScan);
+  el.scanClose.addEventListener("click", stopScan);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !el.scanner.hidden) stopScan(); });
   el.copy.addEventListener("click", async function () {
     try { await navigator.clipboard.writeText(el.url.value); el.copyStatus.textContent="Link copied."; }
     catch (_) { el.url.className="urlbox"; el.url.focus(); el.url.select(); el.copyStatus.textContent="Select and copy this link."; }
