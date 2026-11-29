@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data: blob:; script-src 'sha256-qLneGDKIGlztqG6wqa44HYjURrKUQwx9SbEE7uVsNw8=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; connect-src https://0.peerjs.com wss://0.peerjs.com https://turn.4st.space; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data: blob:; script-src 'sha256-RrI0Ywpv5/2CMWlhZgLgtOvjBD7VNPf6f9XMrqZFgnQ=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; connect-src https://0.peerjs.com wss://0.peerjs.com https://turn.4st.space; base-uri 'none'; form-action 'none'">
   <title>Direct link</title>
   <style>
     :root { color-scheme:light dark; --bg:#f5f5f3; --surface:#fff; --text:#141518; --muted:#6c7178; --line:rgba(0,0,0,.08); --accent:#2563eb; --them:#e9e9e6; --good:#16a34a; --wait:#d97706; --bad:#dc2626; --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace }
@@ -83,6 +83,17 @@
     body:not(.paired) .pair-body { padding:0 }
     body:not(.paired) .recovery { border:0; order:3 }
     body:not(.paired) .warn { order:-1 }
+    .call-btn { width:36px; height:36px; color:var(--text) }
+    .call-btn svg { width:18px; height:18px }
+    body:not(.paired) #callBtn { display:none }
+    .callbar { flex-shrink:0; display:flex; align-items:center; gap:.6rem; padding:.5rem 1.1rem; border-bottom:1px solid var(--line); background:color-mix(in srgb,var(--good) 12%,transparent); font-size:.88rem }
+    .callbar[data-mode=incoming] { background:color-mix(in srgb,var(--accent) 14%,transparent) }
+    .callbar[data-mode=incoming] #callText { font-weight:600 }
+    .call-actions { margin-left:auto; display:flex; gap:.4rem }
+    .callbar .ghost { min-height:36px; padding:.4rem .9rem }
+    .pill { border:0; border-radius:999px; padding:.45rem 1rem; min-height:36px; font-size:.85rem; font-weight:600; color:#fff; cursor:pointer }
+    .pill.good { background:var(--good) }
+    .pill.bad { background:var(--bad) }
     .actions { display:flex; gap:.5rem; flex-wrap:wrap; justify-content:center }
     .scanner { position:fixed; inset:0; z-index:10; background:#000; display:flex; flex-direction:column; align-items:center; justify-content:center }
     .scanner video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover }
@@ -94,7 +105,9 @@
 </head>
 <body>
   <main class="shell" id="shell">
-    <header class="top"><span class="title">Direct link</span><div class="state" id="state" data-live="boot" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span><span id="stateText">Starting</span></div></header>
+    <header class="top"><span class="title">Direct link</span><div class="state" id="state" data-live="boot" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span><span id="stateText">Starting</span></div><button class="icon call-btn" id="callBtn" type="button" disabled aria-label="Start audio call" title="Audio call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></button></header>
+    <div class="callbar" id="callbar" hidden><span id="callText" role="status" aria-live="polite"></span><span class="call-actions"><button class="ghost" id="callMute" type="button" hidden>Mute</button><button class="pill good" id="callAccept" type="button" hidden>Accept</button><button class="pill bad" id="callEnd" type="button">Hang up</button></span></div>
+    <audio id="callAudio" autoplay playsinline hidden></audio>
     <div class="warn" id="warn" role="alert"></div>
     <section class="pair" id="pair" aria-label="Pairing">
       <button class="pair-bar" id="pairBar" type="button" aria-expanded="true" aria-controls="pairBody">Hide connection details</button>
@@ -142,7 +155,7 @@
   var JSQR_SRI = "sha384-b5Ya4Bq3qCyz39m2ISh+4DxjAIljdeFwK/BsXLuj9gugaNwAcj/ia15fxNZL9Nlx";
   var HELLO = PROTOCOL + "/hello";
   var el = {};
-  ["state","stateText","warn","pair","pairBar","stepAsk","stepQR","qr","code","url","fpHost","log","empty","input","send","guestHelp","copy","copyStatus","recovery","recoveryText","retry","newLink","endLink","attach","file","shell","scan","scanner","scanVideo","scanHint","scanClose"].forEach(function (id) { el[id] = document.getElementById(id); });
+  ["state","stateText","warn","pair","pairBar","stepAsk","stepQR","qr","code","url","fpHost","log","empty","input","send","guestHelp","copy","copyStatus","recovery","recoveryText","retry","newLink","endLink","attach","file","shell","scan","scanner","scanVideo","scanHint","scanClose","callBtn","callbar","callText","callMute","callAccept","callEnd","callAudio"].forEach(function (id) { el[id] = document.getElementById(id); });
   var peer = null, conns = [], qr = null, isHost = true, myCode = "", key = null, fingerprint = "", retries = 0, sending = false, retryTimer = null, ended = false, fileQueue = [], fileBusy = false;
 
   function randomBytes(n) { var b = new Uint8Array(n); crypto.getRandomValues(b); return b; }
@@ -170,7 +183,7 @@
   function recovery(message) { el.recovery.hidden=false; el.recoveryText.textContent=message; el.retry.hidden=false; }
   function refreshComposer() {
     var ready = openConns().length > 0;
-    el.input.disabled = !ready; el.attach.disabled = !ready; el.send.disabled = !ready || sending || !el.input.value.trim();
+    el.input.disabled = !ready; el.attach.disabled = !ready; el.callBtn.disabled = !ready || !!call; el.send.disabled = !ready || sending || !el.input.value.trim();
     el.input.placeholder=ready ? "Message" : "Not connected";
     el.send.setAttribute("aria-label", sending ? "Sending" : "Send");
     if (ready) setState("live", "Connected · encrypted");
@@ -207,7 +220,7 @@
   function asText(bytes) { return new TextDecoder("utf-8", { fatal:true }).decode(bytes); }
   function unseal(packet) {
     return Promise.resolve().then(function () {
-      if (!packet || packet.v !== 3 || !["hello","ack","msg","fmeta","fchunk"].includes(packet.t) || typeof packet.sid !== "string" || packet.sid.length < 8 || packet.sid.length > 64 || !Number.isSafeInteger(packet.n) || packet.n < 0 || !validB64(packet.iv) || fromB64(packet.iv).length !== 12 || !validB64(packet.ct) || fromB64(packet.ct).length > MAX_PACKET_BYTES) throw new Error("invalid packet");
+      if (!packet || packet.v !== 3 || !["hello","ack","msg","fmeta","fchunk","ctl"].includes(packet.t) || typeof packet.sid !== "string" || packet.sid.length < 8 || packet.sid.length > 64 || !Number.isSafeInteger(packet.n) || packet.n < 0 || !validB64(packet.iv) || fromB64(packet.iv).length !== 12 || !validB64(packet.ct) || fromB64(packet.ct).length > MAX_PACKET_BYTES) throw new Error("invalid packet");
       return crypto.subtle.decrypt({ name:"AES-GCM", iv:fromB64(packet.iv), additionalData:aad(packet.t, packet.sid, packet.n) }, key, fromB64(packet.ct)).then(function (buf) {
         if (buf.byteLength > MAX_PACKET_BYTES) throw new Error("packet too large");
         return new Uint8Array(buf);
@@ -221,6 +234,7 @@
     try { state.conn.close(); } catch (_) {}
     if (state.incoming) { state.incoming.card.fail("Interrupted"); state.incoming = null; }
     if (fileQueue.length) { note(fileQueue.length + (fileQueue.length === 1 ? " file was" : " files were") + " not sent.", true); fileQueue.length = 0; }
+    if (call && !openConns().length) endCall("Call ended: the connection was lost.", true, true);
     refreshComposer();
     if (quiet || ended || openConns().length) return;
     if (isHost) {
@@ -291,6 +305,7 @@
           if (inc.parts.length === inc.chunks) { state.incoming = null; inc.card.done(new Blob(inc.parts, { type:safeType(inc.type) })); }
           return;
         }
+        if (packet.t === "ctl") { onCallControl(JSON.parse(asText(bytes))); return; }
         var text = asText(bytes);
         if (text.length > MAX_MESSAGE_LENGTH) throw new Error("message too large");
         addMsg("them", text);
@@ -348,7 +363,7 @@
       .catch(function () {})
       .finally(function () { clearTimeout(timer); });
   }
-  function newPeer(id) { var opts = { debug:0 }; if (iceConfig) opts.config = iceConfig; return new Peer(id, opts); }
+  function newPeer(id) { var opts = { debug:0 }, p; if (iceConfig) opts.config = iceConfig; p = new Peer(id, opts); p.on("call", onIncomingCall); return p; }
   function shareURL(secret) { return location.origin + location.pathname + "#" + secret; }
   function startHost() {
     isHost = true; var secret = toB64Url(randomBytes(SECRET_BYTES)); setState("waiting", "Creating private link");
@@ -534,6 +549,116 @@
     });
   }
   if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) el.scan.hidden = false;
+  // Audio calls. The media connection is negotiated through the PeerJS server, which this page does not
+  // trust, so its encryption could in principle be terminated by a relay in the middle. Each side therefore
+  // sends the DTLS fingerprints it sees over the already authenticated data channel; until both views agree
+  // the microphone sends silence and incoming audio stays muted, and a mismatch hangs up.
+  var call = null;
+  function sdpFingerprints(sdp) {
+    var out = [];
+    (sdp || "").replace(/a=fingerprint:(\S+) (\S+)/g, function (_, alg, fp) { out.push(alg.toLowerCase() + " " + fp.toUpperCase()); return ""; });
+    return out.sort().filter(function (v, i, a) { return a.indexOf(v) === i; }).join(",");
+  }
+  function sendCallControl(msg) { var live = openConns(); return live.length === 1 ? transmit(live[0], "ctl", JSON.stringify(msg)) : Promise.reject(new Error("no link")); }
+  function stopStream(stream) { if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); }
+  function micStream() {
+    return navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:true, noiseSuppression:true, autoGainControl:true }, video:false }).then(function (s) {
+      s.getAudioTracks().forEach(function (t) { t.enabled = false; });   // silent until the call is verified
+      return s;
+    });
+  }
+  function micError(err) { return err && (err.name === "NotAllowedError" || err.name === "SecurityError") ? "Microphone access was blocked. Allow it for this site and try again." : "The microphone couldn’t start on this device."; }
+  function setCallUI(mode, text) {
+    el.callbar.hidden = !mode; el.callbar.dataset.mode = mode || ""; el.callText.textContent = text || "";
+    el.callAccept.hidden = mode !== "incoming"; el.callMute.hidden = mode !== "live";
+    el.callEnd.textContent = mode === "incoming" ? "Decline" : "Hang up";
+    refreshComposer();
+  }
+  function tickCall() {
+    if (!call || !call.verified) return;
+    var t = Math.floor((Date.now() - call.started) / 1000), mm = Math.floor(t / 60), ss = ("0" + t % 60).slice(-2);
+    el.callText.textContent = "On call · " + mm + ":" + ss + (call.muted ? " · muted" : "");
+  }
+  function bindMedia(media) {
+    call.media = media; call.id = media.connectionId;
+    media.on("stream", function (remote) {
+      if (!call || call.media !== media) return;
+      call.connected = true; clearTimeout(call.noAnswer);
+      el.callAudio.muted = true; el.callAudio.srcObject = remote; el.callAudio.play().catch(function () {});
+      setCallUI("securing", "Securing call…"); checkFingerprints(media);
+    });
+    media.on("close", function () { if (call && call.media === media) endCall("Call ended.", false, true); });
+    media.on("error", function () { if (call && call.media === media) endCall("The call dropped.", true); });
+  }
+  function checkFingerprints(media) {
+    if (!call || call.media !== media || call.sentFp) return;
+    var pc = media.peerConnection;
+    if (!pc || !pc.localDescription || !pc.remoteDescription) { setTimeout(function () { checkFingerprints(media); }, 200); return; }
+    call.localFp = sdpFingerprints(pc.localDescription.sdp); call.remoteFp = sdpFingerprints(pc.remoteDescription.sdp);
+    if (!call.localFp || !call.remoteFp) { endCall("This call could not be secured.", true); return; }
+    call.sentFp = true;
+    sendCallControl({ t:"fp", id:call.id, mine:call.localFp, yours:call.remoteFp }).then(verifyCall, function () { endCall("This call could not be secured.", true); });
+  }
+  function verifyCall() {
+    if (!call || call.verified || !call.sentFp || !call.theirs) return;
+    if (call.theirs.mine !== call.remoteFp || call.theirs.yours !== call.localFp) { endCall("Call ended: its encryption keys didn’t match this link, so someone may be interfering.", true); return; }
+    call.verified = true; call.started = Date.now(); el.callMute.textContent = "Mute"; el.callMute.setAttribute("aria-pressed", "false");
+    call.stream.getAudioTracks().forEach(function (t) { t.enabled = !call.muted; });
+    el.callAudio.muted = false; el.callAudio.play().catch(function () {});
+    setCallUI("live", ""); tickCall(); call.timer = setInterval(tickCall, 1000);
+  }
+  function startCall() {
+    var live = openConns(); if (live.length !== 1 || call || !peer) return;
+    var remote = live[0].conn.peer;
+    call = { outgoing:true }; setCallUI("outgoing", "Calling…");
+    micStream().then(function (stream) {
+      if (!call) { stopStream(stream); return; }
+      call.stream = stream; bindMedia(peer.call(remote, stream));
+      call.noAnswer = setTimeout(function () { if (call && !call.connected) endCall("No answer.", false); }, 45000);
+    }).catch(function (err) { endCall(micError(err), true, true); });
+  }
+  function onIncomingCall(media) {
+    var live = openConns();
+    // Only the device already verified on this link may ring; anything else that reaches the server is refused.
+    if (live.length !== 1 || media.peer !== live[0].conn.peer || call) { media.close(); return; }
+    call = { outgoing:false }; bindMedia(media); setCallUI("incoming", "Incoming audio call");
+  }
+  function acceptCall() {
+    if (!call || call.outgoing || call.stream) return;
+    var media = call.media; setCallUI("securing", "Connecting…");
+    micStream().then(function (stream) {
+      if (!call || call.media !== media) { stopStream(stream); return; }
+      call.stream = stream; media.answer(stream);
+    }).catch(function (err) { if (call) sendCallControl({ t:"decline", id:call.id }).catch(function () {}); endCall(micError(err), true, true); });
+  }
+  function endCall(message, bad, remoteInitiated) {
+    if (!call) return;
+    var c = call; call = null;
+    clearTimeout(c.noAnswer); clearInterval(c.timer);
+    if (!remoteInitiated && c.id) sendCallControl({ t:"hangup", id:c.id }).catch(function () {});
+    try { if (c.media) c.media.close(); } catch (_) {}
+    stopStream(c.stream); el.callAudio.srcObject = null;
+    setCallUI(null);
+    if (message) note(message, bad);
+  }
+  function onCallControl(msg) {
+    if (!msg || typeof msg.t !== "string") throw new Error("bad control");
+    if (!call || msg.id !== call.id) return;
+    if (msg.t === "fp") { if (typeof msg.mine !== "string" || typeof msg.yours !== "string") throw new Error("bad control"); call.theirs = msg; verifyCall(); }
+    else if (msg.t === "hangup") endCall("Call ended.", false, true);
+    else if (msg.t === "decline") endCall("Call declined.", false, true);
+  }
+  el.callBtn.addEventListener("click", startCall);
+  el.callAccept.addEventListener("click", acceptCall);
+  el.callEnd.addEventListener("click", function () {
+    if (call && !call.outgoing && !call.stream) { sendCallControl({ t:"decline", id:call.id }).catch(function () {}); endCall("", false, true); }
+    else endCall("Call ended.", false);
+  });
+  el.callMute.addEventListener("click", function () {
+    if (!call || !call.verified) return;
+    call.muted = !call.muted; call.stream.getAudioTracks().forEach(function (t) { t.enabled = !call.muted; });
+    el.callMute.textContent = call.muted ? "Unmute" : "Mute"; el.callMute.setAttribute("aria-pressed", String(call.muted)); tickCall();
+  });
   el.scan.addEventListener("click", startScan);
   el.scanClose.addEventListener("click", stopScan);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !el.scanner.hidden) stopScan(); });
