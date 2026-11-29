@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data: blob:; script-src 'sha256-T66Zpf/w4KAHqzAPRpwXvWkcTPWyrQ0GRZwbNkM/tbI=' https://cdnjs.cloudflare.com; connect-src https://0.peerjs.com wss://0.peerjs.com; base-uri 'none'; form-action 'none'">
+  <title>Direct link</title>
+  <style>
+    :root { --deep:#0f2e44; --mid:#17405c; --line:#2f6284; --pale:#cfe3ef; --paper:#e8e2d4; --signal:#f5c147; --good:#6fd39a; --bad:#e2705f; --dim:#7ea6c0; --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --serif:"Hoefler Text","Iowan Old Style",Palatino,Georgia,serif; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace }
+    * { box-sizing:border-box }
+    html,body { margin:0; height:100%; background:var(--deep); color:var(--pale); font-family:var(--sans); font-size:16px; -webkit-text-size-adjust:100% }
+    body { display:flex; justify-content:center; background-image:linear-gradient(rgba(47,98,132,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(47,98,132,.16) 1px,transparent 1px); background-size:28px 28px }
+    .shell { width:100%; max-width:620px; height:100dvh; display:flex; flex-direction:column; background:rgba(15,46,68,.92); border-left:1px solid rgba(47,98,132,.5); border-right:1px solid rgba(47,98,132,.5) }
+    header { display:flex; align-items:baseline; gap:.75rem; padding:1.1rem 1.15rem .9rem; border-bottom:1px solid var(--line) }
+    h1 { font-family:var(--serif); font-size:1.45rem; font-weight:400; margin:0; color:#fff }
+    .state { margin-left:auto; display:flex; align-items:center; gap:.45rem; font-size:.82rem; color:var(--dim) }
+    .dot { width:8px; height:8px; border-radius:50%; background:var(--dim); flex:none }
+    .state[data-live=waiting] .dot { background:var(--signal); animation:pulse 1.8s ease-in-out infinite }
+    .state[data-live=live] .dot { background:var(--good) }
+    .state[data-live=live] { color:var(--good) }
+    .state[data-live=lost] .dot,.state[data-live=bad] .dot { background:var(--bad) }
+    .state[data-live=bad] { color:var(--bad) }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.25} }
+    @media (prefers-reduced-motion:reduce) { * { animation:none!important; transition:none!important } }
+    .pair { border-bottom:1px solid var(--line) }
+    .pair-body { padding:1.15rem }
+    .pair.collapsed .pair-body { display:none }
+    .pair-bar { display:none; width:100%; text-align:left; background:none; border:0; color:var(--dim); font:inherit; font-size:.82rem; padding:.7rem 1.15rem; cursor:pointer }
+    .pair-bar:hover { color:var(--pale) }
+    .pair.collapsed .pair-bar { display:block }
+    .step { display:none }
+    .step.on { display:block }
+    .paired { display:flex; gap:1.15rem; align-items:flex-start }
+    .qr-card { background:var(--paper); padding:10px; border-radius:3px; flex:none; line-height:0 }
+    .qr-card img,.qr-card canvas { display:block; width:148px; height:148px }
+    .paired-text { flex:1; min-width:0 }
+    p.lede { margin:0 0 .75rem; font-size:.92rem; line-height:1.5 }
+    p.fine { margin:.55rem 0 0; font-size:.8rem; line-height:1.5; color:var(--dim) }
+    .code { font-family:var(--mono); font-size:1.1rem; letter-spacing:.12em; color:var(--signal); margin:0 0 .7rem; word-break:break-all }
+    label.small { display:block; font-size:.78rem; color:var(--dim); margin-bottom:.3rem }
+    input[type=text],textarea { width:100%; background:var(--mid); border:1px solid var(--line); color:var(--pale); border-radius:4px; padding:.55rem .6rem; font:inherit; font-size:.88rem }
+    input:focus,textarea:focus,button:focus-visible { outline:2px solid var(--signal); outline-offset:1px }
+    .row { display:flex; gap:.6rem; align-items:stretch }
+    .row input { flex:1; min-width:0 }
+    button.action { flex:none; background:var(--signal); color:#24170a; border:0; border-radius:4px; padding:.55rem 1rem; font:inherit; font-weight:600; cursor:pointer }
+    button.action:disabled { background:var(--line); color:var(--dim); cursor:not-allowed }
+    .log { flex:1; overflow-y:auto; padding:1.1rem 1.15rem; display:flex; flex-direction:column; gap:.55rem; scrollbar-width:thin }
+    .empty { margin:auto; max-width:30ch; text-align:center; color:var(--dim); font-size:.9rem; line-height:1.5 }
+    .msg { max-width:78%; padding:.5rem .72rem; font-size:.95rem; line-height:1.45; white-space:pre-wrap; overflow-wrap:anywhere }
+    .msg.them { align-self:flex-start; background:var(--mid); border-radius:3px 11px 11px 11px }
+    .msg.me { align-self:flex-end; background:var(--signal); color:#24170a; border-radius:11px 3px 11px 11px }
+    .msg.note { align-self:center; background:none; color:var(--dim); font-size:.8rem; max-width:100%; text-align:center; padding:.2rem 0 }
+    .msg.note.bad { color:var(--bad) }
+    .composer { display:flex; gap:.6rem; align-items:flex-end; padding:.8rem 1.15rem calc(.8rem + env(safe-area-inset-bottom)); border-top:1px solid var(--line) }
+    .composer textarea { resize:none; max-height:7rem; font-size:1rem }
+    .warn { background:#4a2a22; color:#f2c4b8; font-size:.84rem; line-height:1.45; padding:.7rem 1.15rem; border-bottom:1px solid #6b3d31 }
+    .warn:empty { display:none }
+    @media (max-width:460px) { .paired { flex-direction:column; align-items:center } .paired-text { width:100% } }
+    [hidden] { display:none!important }
+    .shell { height:100vh; height:100dvh; overflow:hidden; position:fixed; top:0; left:0; right:0; margin:0 auto }
+    html,body { overflow:hidden }
+    .attach { flex:none; width:44px; padding:0; display:flex; align-items:center; justify-content:center }
+    .attach svg { width:20px; height:20px }
+    .msg.file { min-width:12rem }
+    .msg.file .fname { font-weight:600; overflow-wrap:anywhere }
+    .msg.file .fmeta { font-size:.8rem; opacity:.85; margin-top:.2rem }
+    .msg.file .bar { height:4px; background:rgba(255,255,255,.22); border-radius:2px; margin-top:.5rem; overflow:hidden }
+    .msg.file .bar i { display:block; height:100%; width:0; background:currentColor; transition:width .15s linear }
+    .msg.file .thumb { display:block; max-width:100%; max-height:240px; border-radius:6px; margin-bottom:.4rem }
+    .msg.file .save { color:inherit; font-weight:600 }
+    .msg.file.bad { outline:1px solid var(--bad) }
+    header,.composer { flex-shrink:0 }
+    header { align-items:center; padding-top:calc(1rem + env(safe-area-inset-top)) }
+    .pair { flex-shrink:1; min-height:0; max-height:62dvh; overflow:auto }
+    .pair.has-details .pair-bar { display:block; min-height:44px }
+    .log { min-height:0; overscroll-behavior:contain }
+    button.action,.secondary { min-height:44px }
+    .secondary { background:none; border:1px solid var(--line); border-radius:4px; color:var(--pale); padding:.55rem .85rem; font:inherit; cursor:pointer }
+    .secondary:hover { background:var(--mid) }
+    .secondary:disabled { opacity:.6; cursor:wait }
+    .row { flex-wrap:wrap }
+    .row input { min-width:0; width:0 }
+    input[type=text] { font-size:16px }
+    .qr-card { padding:16px }
+    .qr-card img,.qr-card canvas { width:176px; height:176px }
+    .fine details,details.fine { margin-top:.8rem; color:var(--dim); font-size:.8rem; line-height:1.5 }
+    summary { cursor:pointer; padding:.3rem 0 }
+    .recovery { padding:.75rem 1.15rem; border-bottom:1px solid var(--line); flex-shrink:0; font-size:.88rem; line-height:1.5 }
+    .recovery p { margin:0 0 .6rem }
+    .composer textarea { min-width:0; min-height:44px }
+    .state { text-align:right; font-size:.78rem }
+    @media(max-width:460px) { .paired { gap:.75rem } .pair-body { padding:.85rem 1.15rem } .qr-card img,.qr-card canvas { width:160px; height:160px } }
+  </style>
+</head>
+<body>
+  <main class="shell" id="shell">
+    <header><h1>Direct link</h1><div class="state" id="state" data-live="boot" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span><span id="stateText">starting</span></div></header>
+    <div class="warn" id="warn" role="alert"></div>
+    <section class="pair" id="pair" aria-label="Pairing">
+      <button class="pair-bar" id="pairBar" type="button" aria-expanded="true" aria-controls="pairBody">Hide pairing details</button>
+      <div class="pair-body" id="pairBody">
+        <div class="step" id="stepAsk">
+          <p class="lede" id="guestHelp">Connecting to the other device…</p>
+          <p class="fine">Keep the original tab open. Messages stay in these tabs and disappear when you reload.</p>
+        </div>
+        <div class="step" id="stepQR">
+          <div class="paired">
+            <div class="qr-card"><div id="qr" aria-label="Pairing QR code"></div></div>
+            <div class="paired-text">
+              <p class="lede">Scan with your phone’s camera.</p>
+              <p class="fine">Open the link it shows. You’ll connect automatically.</p>
+              <label class="small" for="url" style="margin-top:.85rem">Or copy the private link</label>
+              <div class="row"><input type="text" id="url" spellcheck="false" autocomplete="off" readonly aria-describedby="urlHelp"><button class="secondary" id="copy" type="button">Copy link</button></div>
+              <p class="fine" id="urlHelp">Keep it private. This link lets someone join.</p>
+              <p class="fine" id="copyStatus" role="status"></p>
+            </div>
+          </div>
+          <details class="fine"><summary>Connection details</summary><p>Pairing ID: <span id="code"></span></p><p>Safety code: <span id="fpHost"></span></p><p>Compare the safety code on both screens if needed. Messages disappear when you reload.</p></details>
+        </div>
+        <button class="secondary" id="endLink" type="button" style="margin-top:.85rem" hidden>End this link</button>
+      </div>
+    </section>
+    <div class="recovery" id="recovery" hidden><p id="recoveryText" role="status"></p><button class="secondary" id="retry" type="button">Try again</button> <button class="secondary" id="newLink" type="button">Create a new link</button></div>
+    <div class="log" id="log" role="log" aria-live="polite" aria-relevant="additions"><p class="empty" id="empty">Your messages will appear here once the other device connects.</p></div>
+    <div class="composer"><button class="secondary attach" id="attach" type="button" disabled aria-label="Send a file" title="Send a file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.4 11.05l-8.5 8.5a5.5 5.5 0 01-7.78-7.78l8.85-8.85a3.5 3.5 0 014.95 4.95l-8.86 8.85a1.5 1.5 0 01-2.12-2.12l8.5-8.5"/></svg></button><input type="file" id="file" multiple hidden><label class="sr-only" for="input">Message</label><textarea id="input" rows="1" placeholder="Type a message" maxlength="4000" disabled></textarea><button class="action" id="send" type="button" disabled>Send</button></div>
+  </main>
+  <style>.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}</style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js" integrity="sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR" crossorigin="anonymous"></script>
+  <script>
+/* Direct link v4. Serve the finished HTML over HTTPS. */
+(function () {
+  "use strict";
+
+  var PREFIX = "dlnk-";
+  var ALPHA = "abcdefghjkmnpqrstuvwxyz23456789"; // 31 symbols; unbiased sampling below.
+  var SECRET_BYTES = 16;                   // 128 bits; 22 base64url characters in the link
+  var MAX_PACKET_BYTES = 64 * 1024;
+  var MAX_MESSAGE_LENGTH = 4000;
+  var PROTOCOL = "direct-link/v4";
+  var FILE_CHUNK = 8 * 1024;               // raw bytes per packet; stays under the 16 KiB DataChannel interop limit after base64 and JSON framing
+  var MAX_FILE_BYTES = 50 * 1024 * 1024;
+  var MAX_FILE_NAME = 120;
+  var BUFFER_HIGH = 1024 * 1024;           // pause chunking while this much is queued in the channel
+  var HELLO = PROTOCOL + "/hello";
+  var el = {};
+  ["state","stateText","warn","pair","pairBar","stepAsk","stepQR","qr","code","url","fpHost","log","empty","input","send","guestHelp","copy","copyStatus","recovery","recoveryText","retry","newLink","endLink","attach","file","shell"].forEach(function (id) { el[id] = document.getElementById(id); });
+  var peer = null, conns = [], qr = null, isHost = true, myCode = "", key = null, fingerprint = "", retries = 0, sending = false, retryTimer = null, ended = false, fileQueue = [], fileBusy = false;
+
+  function randomBytes(n) { var b = new Uint8Array(n); crypto.getRandomValues(b); return b; }
+  function randomCode(n) {
+    var out = "", limit = 256 - (256 % ALPHA.length), b;
+    while (out.length < n) { b = randomBytes(1)[0]; if (b < limit) out += ALPHA[b % ALPHA.length]; }
+    return out;
+  }
+  function randomId() { return toB64(randomBytes(16)); }
+  function toB64(bytes) { var b = new Uint8Array(bytes), s = ""; for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s); }
+  function validB64(s) { return typeof s === "string" && s.length <= MAX_PACKET_BYTES && /^[A-Za-z0-9+/]*={0,2}$/.test(s) && s.length % 4 === 0; }
+  function fromB64(s) { if (!validB64(s)) throw new Error("invalid base64"); var raw = atob(s), b = new Uint8Array(raw.length); for (var i = 0; i < raw.length; i++) b[i] = raw.charCodeAt(i); return b; }
+  function hex(bytes) { return Array.prototype.map.call(bytes, function (b) { return ("0" + b.toString(16)).slice(-2); }).join("").toUpperCase(); }
+  function setState(kind, text) { el.state.dataset.live = kind; el.stateText.textContent = text; }
+  function showStep(which) { ["stepAsk","stepQR"].forEach(function (s) { el[s].classList.toggle("on", s === which); }); }
+  function addMsg(who, text) { var follow=el.log.scrollHeight-el.log.scrollTop-el.log.clientHeight<80; if (el.empty) { el.empty.remove(); el.empty = null; } var d = document.createElement("div"); d.className = "msg " + who; d.textContent = text; el.log.appendChild(d); if (follow || who === "me") el.log.scrollTop = el.log.scrollHeight; }
+  function note(text, bad) { addMsg("note" + (bad ? " bad" : ""), text); }
+  function warn(text) { el.warn.textContent = text || ""; }
+  function openConns() { return conns.filter(function (s) { return s && s.conn && s.conn.open && s.verified; }); }
+  function collapsePair(collapsed) {
+    el.pair.classList.add("has-details"); el.pair.classList.toggle("collapsed", collapsed);
+    el.pairBar.setAttribute("aria-expanded", String(!collapsed));
+    el.pairBar.textContent = collapsed ? "Show connection details" : "Hide connection details";
+  }
+  function recovery(message) { el.recovery.hidden=false; el.recoveryText.textContent=message; el.retry.hidden=false; }
+  function refreshComposer() {
+    var ready = openConns().length > 0;
+    el.input.disabled = !ready; el.attach.disabled = !ready; el.send.disabled = !ready || sending || !el.input.value.trim();
+    el.input.placeholder=ready ? "Type a message" : "Connect another device to chat";
+    el.send.textContent=sending ? "Sending…" : "Send";
+    if (ready) setState("live", "Connected · encrypted");
+  }
+
+  function toB64Url(bytes) { return toB64(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+  function validSecret(s) { return typeof s === "string" && /^[A-Za-z0-9_-]{22}$/.test(s); }
+  function fromB64Url(s) { if (!validSecret(s)) throw new Error("invalid token"); var padded=s.replace(/-/g,"+").replace(/_/g,"/") + "=".repeat((4 - s.length % 4) % 4); return fromB64(padded); }
+  // The link carries one 128-bit secret. HKDF splits it into the peer ID, the AES key and the safety code, so the
+  // signalling server only ever sees a one-way derivative of the secret and the link stays short.
+  function deriveLink(secret) {
+    function params(label) { return { name:"HKDF", hash:"SHA-256", salt:new Uint8Array(0), info:new TextEncoder().encode(PROTOCOL + "/" + label) }; }
+    return Promise.resolve().then(function () {
+      return crypto.subtle.importKey("raw", fromB64Url(secret), "HKDF", false, ["deriveBits","deriveKey"]);
+    }).then(function (ikm) {
+      return Promise.all([
+        crypto.subtle.deriveBits(params("id"), ikm, 80),
+        crypto.subtle.deriveBits(params("fp"), ikm, 64),
+        crypto.subtle.deriveKey(params("key"), ikm, { name:"AES-GCM", length:256 }, false, ["encrypt","decrypt"])
+      ]);
+    }).then(function (r) {
+      myCode = hex(new Uint8Array(r[0])).toLowerCase();
+      fingerprint = hex(new Uint8Array(r[1])).replace(/(.{4})(.{4})(.{4})(.{4})/, "$1-$2-$3-$4");
+      key = r[2];
+    });
+  }
+  function aad(kind, sid, seq) { return new TextEncoder().encode(PROTOCOL + "|" + kind + "|" + sid + "|" + seq); }
+  function seal(plain, kind, sid, seq) {
+    var iv = randomBytes(12), bytes = typeof plain === "string" ? new TextEncoder().encode(plain) : plain;
+    return crypto.subtle.encrypt({ name:"AES-GCM", iv:iv, additionalData:aad(kind, sid, seq) }, key, bytes).then(function (ct) {
+      return { v:3, t:kind, sid:sid, n:seq, iv:toB64(iv), ct:toB64(ct) };
+    });
+  }
+  function asText(bytes) { return new TextDecoder("utf-8", { fatal:true }).decode(bytes); }
+  function unseal(packet) {
+    return Promise.resolve().then(function () {
+      if (!packet || packet.v !== 3 || !["hello","ack","msg","fmeta","fchunk"].includes(packet.t) || typeof packet.sid !== "string" || packet.sid.length < 8 || packet.sid.length > 64 || !Number.isSafeInteger(packet.n) || packet.n < 0 || !validB64(packet.iv) || fromB64(packet.iv).length !== 12 || !validB64(packet.ct) || fromB64(packet.ct).length > MAX_PACKET_BYTES) throw new Error("invalid packet");
+      return crypto.subtle.decrypt({ name:"AES-GCM", iv:fromB64(packet.iv), additionalData:aad(packet.t, packet.sid, packet.n) }, key, fromB64(packet.ct)).then(function (buf) {
+        if (buf.byteLength > MAX_PACKET_BYTES) throw new Error("packet too large");
+        return new Uint8Array(buf);
+      });
+    });
+  }
+  function closeState(state, message, quiet) {
+    if (state.closed) return;
+    var wasVerified=state.verified; state.closed=true; state.verified=false;
+    clearTimeout(state.timeout); conns=conns.filter(function (s) { return s!==state; });
+    try { state.conn.close(); } catch (_) {}
+    if (state.incoming) { state.incoming.card.fail("Interrupted"); state.incoming = null; }
+    if (fileQueue.length) { note(fileQueue.length + (fileQueue.length === 1 ? " file was" : " files were") + " not sent.", true); fileQueue.length = 0; }
+    refreshComposer();
+    if (quiet || ended || openConns().length) return;
+    if (isHost) {
+      setState("waiting", "Waiting for device");
+      if (wasVerified) { collapsePair(false); note("Other device disconnected. Keep this tab open to reconnect."); }
+    } else {
+      setState("lost", "Not connected");
+      el.guestHelp.textContent="The connection is closed. Your messages stay here until you reload.";
+      recovery(message || "Keep the original tab open and try again. The link may already be in use on another device.");
+      if (wasVerified) { note("Connection lost. Trying to reconnect…"); retryJoin(); }
+    }
+  }
+  function markVerified(state) {
+    if (state.closed || !state.conn.open) return false;
+    if (state.verified) return true;
+    if (openConns().some(function (s) { return s !== state; })) { note("A second device tried to join; it was rejected.", true); closeState(state); return false; }
+    state.verified = true; clearTimeout(state.timeout); clearTimeout(retryTimer); retryTimer=null; retries=0;
+    el.recovery.hidden=true; el.guestHelp.textContent="Connected. Safety code: " + fingerprint + ".";
+    note("Connected. Messages are encrypted between these devices."); collapsePair(true); refreshComposer(); return true;
+  }
+  function attach(conn) {
+    var state = { conn:conn, verified:false, reserved:false, sid:null, localSid:randomId(), sendSeq:1, recvSeq:-1, closed:false, receiveQueue:Promise.resolve(), sendQueue:Promise.resolve(), incoming:null }; conns.push(state);
+    state.timeout=setTimeout(function () { closeState(state, "Couldn’t connect. Check that the original tab is open and the link isn’t already in use."); }, 12000);
+    conn.on("open", function () {
+      if (state.closed) { conn.close(); return; }
+      if (!openConns().length) setState("waiting", "Securing connection…");
+      if (!isHost) seal(JSON.stringify({ hello:HELLO, sid:state.localSid }), "hello", state.localSid, 0).then(function (p) { if (conn.open) conn.send(p); }).catch(function () { closeState(state); });
+      refreshComposer();
+    });
+    conn.on("data", function (packet) {
+      if (state.closed) return;
+      state.receiveQueue = state.receiveQueue.then(function () { if (state.closed) return; return unseal(packet); }).then(function (bytes) {
+        if (state.closed) return;
+        if (packet.n <= state.recvSeq) throw new Error("replay");
+        if (packet.t === "hello") {
+          if (!isHost || packet.n !== 0 || state.recvSeq !== -1) throw new Error("bad hello");
+          var hello = JSON.parse(asText(bytes));
+          if (hello.hello !== HELLO || hello.sid !== packet.sid || state.verified) throw new Error("bad hello");
+          if (conns.some(function (s) { return s!==state && (s.verified || s.reserved); })) { closeState(state); return; }
+          state.reserved=true;
+          state.recvSeq = packet.n;
+          state.sid = packet.sid;
+          return seal(JSON.stringify({ ack:HELLO, sid:state.sid }), "ack", state.sid, 0).then(function (p) { if (conn.open) conn.send(p); }).then(function () { markVerified(state); });
+        }
+        if (packet.t === "ack") {
+          if (isHost || packet.n !== 0 || state.recvSeq !== -1) throw new Error("bad ack");
+          var ack = JSON.parse(asText(bytes));
+          if (ack.ack !== HELLO || ack.sid !== packet.sid || packet.sid !== state.localSid || state.verified) throw new Error("bad ack");
+          state.recvSeq = packet.n;
+          state.sid = packet.sid; markVerified(state); return;
+        }
+        if (!state.verified || packet.sid !== state.sid) throw new Error("unauthenticated message");
+        state.recvSeq = packet.n;
+        if (packet.t === "fmeta") {
+          if (state.incoming) throw new Error("bad file");
+          var meta = JSON.parse(asText(bytes));
+          if (!meta || typeof meta.name !== "string" || typeof meta.type !== "string" || !Number.isSafeInteger(meta.size) || meta.size <= 0 || meta.size > MAX_FILE_BYTES || meta.chunks !== Math.ceil(meta.size / FILE_CHUNK)) throw new Error("bad file");
+          var fname = safeName(meta.name);
+          state.incoming = { name:fname, size:meta.size, type:meta.type, chunks:meta.chunks, parts:[], got:0, card:fileCard("them", fname, meta.size) };
+          state.incoming.card.status("receiving");
+          return;
+        }
+        if (packet.t === "fchunk") {
+          var inc = state.incoming; if (!inc) throw new Error("bad file");
+          var expect = inc.parts.length === inc.chunks - 1 ? inc.size - (inc.chunks - 1) * FILE_CHUNK : FILE_CHUNK;
+          if (bytes.length !== expect) throw new Error("bad file");
+          inc.parts.push(bytes); inc.got += bytes.length; inc.card.progress(inc.got / inc.size);
+          if (inc.parts.length === inc.chunks) { state.incoming = null; inc.card.done(new Blob(inc.parts, { type:safeType(inc.type) })); }
+          return;
+        }
+        var text = asText(bytes);
+        if (text.length > MAX_MESSAGE_LENGTH) throw new Error("message too large");
+        addMsg("them", text);
+      }).catch(function (err) {
+        if (err && err.message === "replay") return;
+        if (!state.closed) closeState(state, "This link could not be verified. Scan the original QR again.");
+      });
+    });
+    conn.on("close", function () { closeState(state); });
+    conn.on("error", function () { closeState(state, "The connection failed. Check your network, then try again."); });
+  }
+  function connectGuest() {
+    if (ended || openConns().length) return;
+    conns.slice().forEach(function (s) { closeState(s, "", true); });
+    el.recovery.hidden=true; el.guestHelp.textContent="Connecting to the other device…"; setState("waiting", "Connecting…");
+    if (peer && !peer.destroyed && !peer.disconnected) attach(peer.connect(PREFIX + myCode, { reliable:true, serialization:"json" }));
+    else { if (peer && !peer.destroyed) peer.destroy(); openGuestPeer(); }
+  }
+  function retryJoin() {
+    if (ended || isHost || retryTimer || openConns().length) return;
+    if (retries >= 3) { setState("lost", "Device unavailable"); el.guestHelp.textContent="We couldn’t reach the original device."; recovery("We couldn’t reach the other device. Keep its original tab open, then try again—or scan a fresh QR."); return; }
+    retries++; el.recovery.hidden=true; setState("waiting", "Reconnecting…");
+    retryTimer=setTimeout(function () { retryTimer=null; connectGuest(); }, 2000);
+  }
+  function onPeerError(err) {
+    if (ended) return;
+    var t = err && err.type;
+    if (openConns().length) return;
+    conns.slice().forEach(function (s) { closeState(s, "", true); });
+    if (t === "peer-unavailable") { retryJoin(); return; }
+    setState("lost", "Connection unavailable"); refreshComposer();
+    recovery(t === "browser-incompatible" ? "This browser cannot create a direct connection. Try a current version of Safari, Chrome, or Firefox." : "Couldn’t reach the connection service. Check your network and try again.");
+  }
+  function drawQR(text) {
+    try { if (!window.QRCode) throw new Error("no QR"); if (!qr) qr=new QRCode(el.qr, {text:text,width:352,height:352,colorDark:"#0f2e44",colorLight:"#e8e2d4",correctLevel:QRCode.CorrectLevel.M}); else { qr.clear(); qr.makeCode(text); } }
+    catch (_) { el.qr.parentElement.hidden=true; warn("The QR is unavailable. Use Copy link to open the private link on your other device."); }
+  }
+  function watchPeer(p) {
+    el.endLink.hidden=false; el.endLink.textContent=isHost ? "End this link" : "Leave this link";
+    var timer=setTimeout(function () { if (!p.open && !ended && peer===p) { p.destroy(); onPeerError({type:"timeout"}); } }, 12000);
+    p.on("open", function () { clearTimeout(timer); });
+    p.on("error", function () { clearTimeout(timer); });
+    p.on("close", function () { clearTimeout(timer); });
+  }
+  function shareURL(secret) { return location.origin + location.pathname + "#" + secret; }
+  function startHost() {
+    isHost = true; var secret = toB64Url(randomBytes(SECRET_BYTES)); setState("waiting", "Creating private link");
+    deriveLink(secret).then(function () { el.code.textContent=myCode; el.fpHost.textContent=fingerprint; el.url.value=shareURL(secret); drawQR(el.url.value); showStep("stepQR"); if (["localhost","127.0.0.1","[::1]"].includes(location.hostname)) warn("A phone cannot open a localhost link from your laptop. Host this HTML file on HTTPS for cross-device pairing."); peer=new Peer(PREFIX + myCode, { debug:0 }); watchPeer(peer); peer.on("open", function () { if (openConns().length) refreshComposer(); else { el.recovery.hidden=true; setState("waiting", "Waiting for device"); } }); peer.on("connection", attach); peer.on("error", onPeerError); peer.on("disconnected", function () { if (!ended && !peer.destroyed) peer.reconnect(); }); }).catch(function () { setState("bad", "Link setup failed"); recovery("Couldn’t create a private link. Try again."); });
+  }
+  function openGuestPeer() {
+    peer=new Peer(PREFIX + "g" + randomCode(9), { debug:0 });
+    watchPeer(peer);
+    peer.on("open", connectGuest);
+    peer.on("connection", function (conn) { conn.close(); });
+    peer.on("error", onPeerError);
+    peer.on("disconnected", function () { if (!ended && !peer.destroyed) peer.reconnect(); });
+  }
+  function startGuest(secret) {
+    isHost=false; setState("waiting", "Opening private link…");
+    deriveLink(secret).then(openGuestPeer).catch(function () { el.pair.hidden=true; setState("bad", "Invalid link"); recovery("This private link is incomplete or invalid. Scan the original QR again."); el.retry.hidden=true; });
+  }
+  // Every post-handshake packet goes through one queue per connection, so sequence
+  // numbers leave in order even when text and file chunks are sealed concurrently.
+  function transmit(state, kind, plain) {
+    var job = state.sendQueue.then(function () {
+      if (state.closed || !state.conn.open || !state.verified) throw new Error("link closed");
+      return seal(plain, kind, state.sid, state.sendSeq).then(function (packet) {
+        if (state.closed || !state.conn.open) throw new Error("link closed");
+        state.conn.send(packet); state.sendSeq++;
+      });
+    });
+    state.sendQueue = job.catch(function () {});
+    return job;
+  }
+  function send() {
+    var draft=el.input.value, text=draft, live=openConns(); if (!text.trim() || sending) return; if (text.length > MAX_MESSAGE_LENGTH) { note("Message is too long.", true); return; } if (live.length !== 1) { note("Nothing connected yet.", true); return; }
+    var state=live[0]; sending=true; refreshComposer();
+    transmit(state, "msg", text).then(function () {
+      addMsg("me", text); if (el.input.value===draft) el.input.value=""; el.input.style.height="auto"; el.input.focus();
+    }).catch(function () { note("Message was not sent. Your draft is still here.", true); }).finally(function () { sending=false; refreshComposer(); });
+  }
+  function fmtSize(n) { if (n < 1024) return n + " B"; if (n < 1048576) return (n / 1024).toFixed(n < 10240 ? 1 : 0) + " KB"; return (n / 1048576).toFixed(n < 10485760 ? 1 : 0) + " MB"; }
+  // Path separators, control characters and bidi overrides are stripped so a name cannot escape a folder or disguise its extension.
+  function safeName(n) { n = String(n || "").replace(/[\/\\\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, "_").replace(/^\.+/, "").trim(); if (!n) n = "file"; return n.length > MAX_FILE_NAME ? n.slice(0, MAX_FILE_NAME) : n; }
+  // Only image types are kept for inline preview; everything else is saved as an opaque download so a received HTML or SVG file is never rendered under this origin.
+  function safeType(t) { return /^image\/(png|jpeg|gif|webp|avif|bmp)$/.test(t) ? t : "application/octet-stream"; }
+  function fileCard(who, name, size) {
+    var follow=el.log.scrollHeight-el.log.scrollTop-el.log.clientHeight<80; if (el.empty) { el.empty.remove(); el.empty = null; }
+    var d=document.createElement("div"); d.className="msg " + who + " file";
+    var n=document.createElement("div"); n.className="fname"; n.textContent=name;
+    var m=document.createElement("div"); m.className="fmeta";
+    var bar=document.createElement("div"); bar.className="bar"; var fill=document.createElement("i"); bar.appendChild(fill);
+    d.appendChild(n); d.appendChild(m); d.appendChild(bar); el.log.appendChild(d);
+    if (follow || who === "me") el.log.scrollTop=el.log.scrollHeight;
+    var sizeText=fmtSize(size);
+    return {
+      status:function (s) { m.textContent=sizeText + " · " + s; },
+      progress:function (p) { var pct=Math.min(100, Math.round(p * 100)); fill.style.width=pct + "%"; m.textContent=sizeText + " · " + pct + "%"; },
+      done:function (blob) {
+        bar.remove();
+        if (!blob) { m.textContent=sizeText + " · sent"; return; }
+        var url=URL.createObjectURL(blob);
+        if (blob.type.indexOf("image/") === 0) { var img=document.createElement("img"); img.src=url; img.alt=name; img.className="thumb"; d.insertBefore(img, n); img.addEventListener("load", function () { if (follow) el.log.scrollTop=el.log.scrollHeight; }); }
+        var a=document.createElement("a"); a.href=url; a.download=name; a.textContent="Save"; a.className="save";
+        m.textContent=sizeText + " · "; m.appendChild(a);
+        if (follow) el.log.scrollTop=el.log.scrollHeight;
+      },
+      fail:function (why) { bar.remove(); d.classList.add("bad"); m.textContent=sizeText + " · " + why; }
+    };
+  }
+  function drain(state) {
+    var dc=state.conn.dataChannel;
+    if (state.closed || !dc || dc.bufferedAmount < BUFFER_HIGH) return Promise.resolve();
+    return new Promise(function (r) { setTimeout(r, 40); }).then(function () { return drain(state); });
+  }
+  function sendFile(state, file) {
+    var name=safeName(file.name), chunks=Math.ceil(file.size / FILE_CHUNK), card=fileCard("me", name, file.size); card.status("sending");
+    return transmit(state, "fmeta", JSON.stringify({ name:name, size:file.size, type:file.type || "", chunks:chunks })).then(function () {
+      var i=0;
+      function next() {
+        if (i >= chunks) return;
+        return file.slice(i * FILE_CHUNK, Math.min(file.size, (i + 1) * FILE_CHUNK)).arrayBuffer()
+          .then(function (buf) { return drain(state).then(function () { return transmit(state, "fchunk", new Uint8Array(buf)); }); })
+          .then(function () { i++; card.progress(i / chunks); return next(); });
+      }
+      return next();
+    }).then(function () { card.done(null); }).catch(function () { card.fail("Not sent"); });
+  }
+  function pumpFiles() {
+    if (fileBusy || !fileQueue.length) return;
+    var live=openConns(); if (live.length !== 1) { fileQueue.length=0; return; }
+    fileBusy=true; var f=fileQueue.shift();
+    sendFile(live[0], f).finally(function () { fileBusy=false; pumpFiles(); });
+  }
+  function queueFiles(list) {
+    if (openConns().length !== 1) { note("Nothing connected yet.", true); return; }
+    Array.prototype.forEach.call(list, function (f) {
+      if (f.size > MAX_FILE_BYTES) { note("“" + safeName(f.name) + "” is larger than " + fmtSize(MAX_FILE_BYTES) + ".", true); return; }
+      if (f.size === 0) { note("“" + safeName(f.name) + "” is empty.", true); return; }
+      fileQueue.push(f);
+    });
+    pumpFiles();
+  }
+  el.attach.addEventListener("click", function () { el.file.click(); });
+  el.file.addEventListener("change", function () { queueFiles(el.file.files); el.file.value=""; });
+  // On phones the on-screen keyboard shrinks the visual viewport, not the layout viewport, and the browser
+  // scrolls the page to reveal the focused field. Sizing the shell to the visual viewport keeps header,
+  // log and composer all on screen; offsetTop cancels the scroll the browser applied.
+  function fitViewport() {
+    var vv=window.visualViewport; if (!vv) return;
+    var follow=el.log.scrollHeight-el.log.scrollTop-el.log.clientHeight<80;
+    el.shell.style.height=vv.height + "px"; el.shell.style.top=vv.offsetTop + "px";
+    if (follow) el.log.scrollTop=el.log.scrollHeight;
+  }
+  if (window.visualViewport) { window.visualViewport.addEventListener("resize", fitViewport); window.visualViewport.addEventListener("scroll", fitViewport); fitViewport(); }
+  el.send.addEventListener("click", send);
+  el.input.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
+  el.input.addEventListener("input", function () { el.input.style.height="auto"; el.input.style.height=Math.min(el.input.scrollHeight,112) + "px"; refreshComposer(); });
+  el.pairBar.addEventListener("click", function () { collapsePair(!el.pair.classList.contains("collapsed")); });
+  el.copy.addEventListener("click", async function () {
+    try { await navigator.clipboard.writeText(el.url.value); el.copyStatus.textContent="Link copied."; }
+    catch (_) { el.url.focus(); el.url.select(); el.copyStatus.textContent="Select and copy this link."; }
+  });
+  el.retry.addEventListener("click", function () { clearTimeout(retryTimer); retryTimer=null; retries=0; if (isHost) location.reload(); else if (key) connectGuest(); });
+  el.newLink.addEventListener("click", function () { history.replaceState(null, "", location.pathname+location.search); location.reload(); });
+  el.endLink.addEventListener("click", function () {
+    ended=true; clearTimeout(retryTimer); retryTimer=null;
+    conns.slice().forEach(function (s) { closeState(s, "", true); });
+    if (peer && !peer.destroyed) peer.destroy(); key=null;
+    if (qr) qr.clear(); el.qr.removeAttribute("title"); el.url.value="";
+    showStep(null); el.pair.hidden=true; warn("");
+    setState("lost", isHost ? "Link ended" : "You left the link"); recovery(isHost ? "This link has ended. Your messages stay here until you reload or create a new link." : "You left the link. The original device can still accept another connection. Your messages stay here until you reload."); el.retry.hidden=true; refreshComposer();
+  });
+  window.addEventListener("hashchange", function () { if (location.hash) location.reload(); });
+  function boot() {
+    if (!window.isSecureContext || !window.crypto || !crypto.subtle || !["https:","http:"].includes(location.protocol)) { warn("Open this page over HTTPS. Localhost works only for development."); setState("bad", "no secure context"); return; }
+    var hash=location.hash.replace(/^#/, "");
+    try { hash=decodeURIComponent(hash); } catch (_) { setState("bad", "Invalid link"); recovery("This link is damaged. Scan the original QR again, or create a new link."); el.retry.hidden=true; return; }
+    if (!hash) { refreshComposer(); startHost(); return; }
+    if (!validSecret(hash)) { setState("bad", "Invalid link"); recovery("This link is incomplete. Scan the original QR again, or create a new link."); el.retry.hidden=true; return; }
+    history.replaceState(null, "", location.pathname + location.search);
+    showStep("stepAsk"); startGuest(hash);
+  }
+  if (!window.Peer) { setState("lost", "Offline"); recovery("The connection library couldn’t load. Check your network, then try again."); return; }
+  boot();
+})();
+  </script>
+</body>
+</html>
