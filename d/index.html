@@ -3,128 +3,110 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data: blob:; script-src 'sha256-T66Zpf/w4KAHqzAPRpwXvWkcTPWyrQ0GRZwbNkM/tbI=' https://cdnjs.cloudflare.com; connect-src https://0.peerjs.com wss://0.peerjs.com; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data: blob:; script-src 'sha256-YHbDzNQO8yJKsCJwS5MPH0fK+N9Nrrx/BD2kp9w12S0=' https://cdnjs.cloudflare.com; connect-src https://0.peerjs.com wss://0.peerjs.com; base-uri 'none'; form-action 'none'">
   <title>Direct link</title>
   <style>
-    :root { --deep:#0f2e44; --mid:#17405c; --line:#2f6284; --pale:#cfe3ef; --paper:#e8e2d4; --signal:#f5c147; --good:#6fd39a; --bad:#e2705f; --dim:#7ea6c0; --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --serif:"Hoefler Text","Iowan Old Style",Palatino,Georgia,serif; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace }
+    :root { color-scheme:light dark; --bg:#f5f5f3; --surface:#fff; --text:#141518; --muted:#6c7178; --line:rgba(0,0,0,.08); --accent:#2563eb; --them:#e9e9e6; --good:#16a34a; --wait:#d97706; --bad:#dc2626; --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace }
+    @media (prefers-color-scheme:dark) { :root { --bg:#0b0c0e; --surface:#17191c; --text:#ececec; --muted:#8a9097; --line:rgba(255,255,255,.09); --accent:#3b82f6; --them:#24272b } }
     * { box-sizing:border-box }
-    html,body { margin:0; height:100%; background:var(--deep); color:var(--pale); font-family:var(--sans); font-size:16px; -webkit-text-size-adjust:100% }
-    body { display:flex; justify-content:center; background-image:linear-gradient(rgba(47,98,132,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(47,98,132,.16) 1px,transparent 1px); background-size:28px 28px }
-    .shell { width:100%; max-width:620px; height:100dvh; display:flex; flex-direction:column; background:rgba(15,46,68,.92); border-left:1px solid rgba(47,98,132,.5); border-right:1px solid rgba(47,98,132,.5) }
-    header { display:flex; align-items:baseline; gap:.75rem; padding:1.1rem 1.15rem .9rem; border-bottom:1px solid var(--line) }
-    h1 { font-family:var(--serif); font-size:1.45rem; font-weight:400; margin:0; color:#fff }
-    .state { margin-left:auto; display:flex; align-items:center; gap:.45rem; font-size:.82rem; color:var(--dim) }
-    .dot { width:8px; height:8px; border-radius:50%; background:var(--dim); flex:none }
-    .state[data-live=waiting] .dot { background:var(--signal); animation:pulse 1.8s ease-in-out infinite }
+    html,body { margin:0; height:100%; overflow:hidden; background:var(--bg); color:var(--text); font:16px/1.45 var(--sans); -webkit-text-size-adjust:100%; -webkit-font-smoothing:antialiased }
+    button { font:inherit; color:inherit }
+    :focus-visible { outline:2px solid var(--accent); outline-offset:2px }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0 }
+    [hidden] { display:none!important }
+    @media (prefers-reduced-motion:reduce) { * { animation:none!important; transition:none!important } }
+
+    .shell { position:fixed; top:0; left:0; right:0; margin:0 auto; width:100%; max-width:640px; height:100vh; height:100dvh; display:flex; flex-direction:column; overflow:hidden }
+    .top { flex-shrink:0; display:flex; align-items:center; gap:.75rem; padding:calc(.9rem + env(safe-area-inset-top)) 1.1rem .9rem; border-bottom:1px solid var(--line) }
+    .title { font-weight:600; letter-spacing:-.01em }
+    .state { margin-left:auto; display:flex; align-items:center; gap:.45rem; font-size:.8rem; color:var(--muted) }
+    .dot { width:7px; height:7px; border-radius:50%; background:var(--muted); flex:none }
+    .state[data-live=waiting] .dot { background:var(--wait); animation:pulse 1.6s ease-in-out infinite }
     .state[data-live=live] .dot { background:var(--good) }
-    .state[data-live=live] { color:var(--good) }
     .state[data-live=lost] .dot,.state[data-live=bad] .dot { background:var(--bad) }
     .state[data-live=bad] { color:var(--bad) }
-    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.25} }
-    @media (prefers-reduced-motion:reduce) { * { animation:none!important; transition:none!important } }
-    .pair { border-bottom:1px solid var(--line) }
-    .pair-body { padding:1.15rem }
-    .pair.collapsed .pair-body { display:none }
-    .pair-bar { display:none; width:100%; text-align:left; background:none; border:0; color:var(--dim); font:inherit; font-size:.82rem; padding:.7rem 1.15rem; cursor:pointer }
-    .pair-bar:hover { color:var(--pale) }
-    .pair.collapsed .pair-bar { display:block }
-    .step { display:none }
-    .step.on { display:block }
-    .paired { display:flex; gap:1.15rem; align-items:flex-start }
-    .qr-card { background:var(--paper); padding:10px; border-radius:3px; flex:none; line-height:0 }
-    .qr-card img,.qr-card canvas { display:block; width:148px; height:148px }
-    .paired-text { flex:1; min-width:0 }
-    p.lede { margin:0 0 .75rem; font-size:.92rem; line-height:1.5 }
-    p.fine { margin:.55rem 0 0; font-size:.8rem; line-height:1.5; color:var(--dim) }
-    .code { font-family:var(--mono); font-size:1.1rem; letter-spacing:.12em; color:var(--signal); margin:0 0 .7rem; word-break:break-all }
-    label.small { display:block; font-size:.78rem; color:var(--dim); margin-bottom:.3rem }
-    input[type=text],textarea { width:100%; background:var(--mid); border:1px solid var(--line); color:var(--pale); border-radius:4px; padding:.55rem .6rem; font:inherit; font-size:.88rem }
-    input:focus,textarea:focus,button:focus-visible { outline:2px solid var(--signal); outline-offset:1px }
-    .row { display:flex; gap:.6rem; align-items:stretch }
-    .row input { flex:1; min-width:0 }
-    button.action { flex:none; background:var(--signal); color:#24170a; border:0; border-radius:4px; padding:.55rem 1rem; font:inherit; font-weight:600; cursor:pointer }
-    button.action:disabled { background:var(--line); color:var(--dim); cursor:not-allowed }
-    .log { flex:1; overflow-y:auto; padding:1.1rem 1.15rem; display:flex; flex-direction:column; gap:.55rem; scrollbar-width:thin }
-    .empty { margin:auto; max-width:30ch; text-align:center; color:var(--dim); font-size:.9rem; line-height:1.5 }
-    .msg { max-width:78%; padding:.5rem .72rem; font-size:.95rem; line-height:1.45; white-space:pre-wrap; overflow-wrap:anywhere }
-    .msg.them { align-self:flex-start; background:var(--mid); border-radius:3px 11px 11px 11px }
-    .msg.me { align-self:flex-end; background:var(--signal); color:#24170a; border-radius:11px 3px 11px 11px }
-    .msg.note { align-self:center; background:none; color:var(--dim); font-size:.8rem; max-width:100%; text-align:center; padding:.2rem 0 }
-    .msg.note.bad { color:var(--bad) }
-    .composer { display:flex; gap:.6rem; align-items:flex-end; padding:.8rem 1.15rem calc(.8rem + env(safe-area-inset-bottom)); border-top:1px solid var(--line) }
-    .composer textarea { resize:none; max-height:7rem; font-size:1rem }
-    .warn { background:#4a2a22; color:#f2c4b8; font-size:.84rem; line-height:1.45; padding:.7rem 1.15rem; border-bottom:1px solid #6b3d31 }
+    @keyframes pulse { 50% { opacity:.3 } }
+    .warn { flex-shrink:0; margin:.75rem 1.1rem 0; padding:.65rem .9rem; border-radius:12px; background:color-mix(in srgb,var(--wait) 15%,transparent); font-size:.84rem }
     .warn:empty { display:none }
-    @media (max-width:460px) { .paired { flex-direction:column; align-items:center } .paired-text { width:100% } }
-    [hidden] { display:none!important }
-    .shell { height:100vh; height:100dvh; overflow:hidden; position:fixed; top:0; left:0; right:0; margin:0 auto }
-    html,body { overflow:hidden }
-    .attach { flex:none; width:44px; padding:0; display:flex; align-items:center; justify-content:center }
-    .attach svg { width:20px; height:20px }
+
+    .pair { flex-shrink:1; min-height:0; max-height:62dvh; overflow:auto; border-bottom:1px solid var(--line) }
+    .pair-body { padding:1.25rem 1.1rem; display:flex; flex-direction:column; align-items:center; gap:.75rem }
+    .pair.collapsed .pair-body { display:none }
+    .pair-bar { display:none; width:100%; min-height:44px; text-align:left; background:none; border:0; color:var(--muted); font-size:.82rem; padding:.7rem 1.1rem; cursor:pointer }
+    .pair.has-details .pair-bar { display:block }
+    .step { display:none }
+    .step.on { display:flex; flex-direction:column; align-items:center; gap:.75rem; width:100% }
+    .qr-card { background:#fff; padding:14px; border-radius:22px; line-height:0; box-shadow:0 1px 2px rgba(0,0,0,.06),0 12px 40px rgba(0,0,0,.10) }
+    .qr-card img,.qr-card canvas { width:200px; height:200px; image-rendering:pixelated }
+    .lede { margin:0; font-size:.92rem; color:var(--muted); text-align:center }
+    .fine { margin:0; font-size:.78rem; color:var(--muted) }
+    .fine:empty { display:none }
+    details.fine { width:100%; max-width:22rem }
+    summary { cursor:pointer; padding:.3rem 0 }
+    details p { margin:.3rem 0 }
+    #code,#fpHost { font-family:var(--mono) }
+    .ghost { background:none; border:1px solid var(--line); border-radius:999px; padding:.5rem 1.1rem; min-height:40px; font-size:.85rem; cursor:pointer; transition:background .15s }
+    .ghost:hover { background:var(--line) }
+    .urlbox { width:100%; max-width:22rem; background:var(--surface); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:.5rem .7rem; font:inherit; font-size:16px }
+    .recovery { flex-shrink:0; padding:1rem 1.1rem; border-bottom:1px solid var(--line); font-size:.88rem; display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; justify-content:center; text-align:center }
+    .recovery p { margin:0; width:100% }
+
+    .log { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:1rem 1.1rem; display:flex; flex-direction:column; gap:.4rem; scrollbar-width:thin }
+    .empty { margin:auto; max-width:28ch; color:var(--muted); font-size:.88rem; text-align:center }
+    .msg { max-width:78%; padding:.55rem .85rem; border-radius:18px; font-size:.95rem; white-space:pre-wrap; overflow-wrap:anywhere }
+    .msg.them { align-self:flex-start; background:var(--them); border-bottom-left-radius:6px }
+    .msg.me { align-self:flex-end; background:var(--accent); color:#fff; border-bottom-right-radius:6px }
+    .msg.note { align-self:center; max-width:100%; padding:.2rem 0; background:none; color:var(--muted); font-size:.76rem; text-align:center; white-space:normal }
+    .msg.note.bad { color:var(--bad) }
     .msg.file { min-width:12rem }
     .msg.file .fname { font-weight:600; overflow-wrap:anywhere }
-    .msg.file .fmeta { font-size:.8rem; opacity:.85; margin-top:.2rem }
-    .msg.file .bar { height:4px; background:rgba(255,255,255,.22); border-radius:2px; margin-top:.5rem; overflow:hidden }
+    .msg.file .fmeta { font-size:.8rem; opacity:.85; margin-top:.15rem }
+    .msg.file .bar { height:4px; background:color-mix(in srgb,currentColor 22%,transparent); border-radius:2px; margin-top:.5rem; overflow:hidden }
     .msg.file .bar i { display:block; height:100%; width:0; background:currentColor; transition:width .15s linear }
-    .msg.file .thumb { display:block; max-width:100%; max-height:240px; border-radius:6px; margin-bottom:.4rem }
+    .msg.file .thumb { display:block; max-width:100%; max-height:240px; border-radius:12px; margin-bottom:.45rem }
     .msg.file .save { color:inherit; font-weight:600 }
     .msg.file.bad { outline:1px solid var(--bad) }
-    header,.composer { flex-shrink:0 }
-    header { align-items:center; padding-top:calc(1rem + env(safe-area-inset-top)) }
-    .pair { flex-shrink:1; min-height:0; max-height:62dvh; overflow:auto }
-    .pair.has-details .pair-bar { display:block; min-height:44px }
-    .log { min-height:0; overscroll-behavior:contain }
-    button.action,.secondary { min-height:44px }
-    .secondary { background:none; border:1px solid var(--line); border-radius:4px; color:var(--pale); padding:.55rem .85rem; font:inherit; cursor:pointer }
-    .secondary:hover { background:var(--mid) }
-    .secondary:disabled { opacity:.6; cursor:wait }
-    .row { flex-wrap:wrap }
-    .row input { min-width:0; width:0 }
-    input[type=text] { font-size:16px }
-    .qr-card { padding:16px }
-    .qr-card img,.qr-card canvas { width:176px; height:176px }
-    .fine details,details.fine { margin-top:.8rem; color:var(--dim); font-size:.8rem; line-height:1.5 }
-    summary { cursor:pointer; padding:.3rem 0 }
-    .recovery { padding:.75rem 1.15rem; border-bottom:1px solid var(--line); flex-shrink:0; font-size:.88rem; line-height:1.5 }
-    .recovery p { margin:0 0 .6rem }
-    .composer textarea { min-width:0; min-height:44px }
-    .state { text-align:right; font-size:.78rem }
-    @media(max-width:460px) { .paired { gap:.75rem } .pair-body { padding:.85rem 1.15rem } .qr-card img,.qr-card canvas { width:160px; height:160px } }
+
+    .composer { flex-shrink:0; display:flex; gap:.5rem; align-items:flex-end; padding:.6rem .75rem calc(.6rem + env(safe-area-inset-bottom)); border-top:1px solid var(--line) }
+    .composer textarea { flex:1; min-width:0; min-height:42px; max-height:7rem; resize:none; background:var(--surface); color:var(--text); border:1px solid var(--line); border-radius:21px; padding:.55rem 1rem; font:inherit; font-size:16px }
+    .composer textarea:focus { outline:none; border-color:var(--accent) }
+    .icon { flex:none; width:42px; height:42px; border-radius:50%; border:0; background:none; color:var(--muted); display:grid; place-items:center; cursor:pointer; transition:opacity .15s }
+    .icon svg { width:20px; height:20px }
+    .icon.send { background:var(--accent); color:#fff }
+    .icon:disabled { opacity:.35; cursor:not-allowed }
+
+    /* Before pairing the page is only the QR: everything else waits for a connection. */
+    body:not(.paired) .shell { justify-content:center; align-items:center; gap:1rem }
+    body:not(.paired) .top { order:2; border:0; padding:0 }
+    body:not(.paired) .title,body:not(.paired) .pair-bar,body:not(.paired) #stepAsk,body:not(.paired) details,body:not(.paired) #endLink,body:not(.paired) .log,body:not(.paired) .composer { display:none!important }
+    body:not(.paired) .pair { flex:none; max-height:none; overflow:visible; border:0 }
+    body:not(.paired) .pair-body { padding:0 }
+    body:not(.paired) .recovery { border:0; order:3 }
+    body:not(.paired) .warn { order:-1 }
   </style>
 </head>
 <body>
   <main class="shell" id="shell">
-    <header><h1>Direct link</h1><div class="state" id="state" data-live="boot" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span><span id="stateText">starting</span></div></header>
+    <header class="top"><span class="title">Direct link</span><div class="state" id="state" data-live="boot" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span><span id="stateText">Starting</span></div></header>
     <div class="warn" id="warn" role="alert"></div>
     <section class="pair" id="pair" aria-label="Pairing">
-      <button class="pair-bar" id="pairBar" type="button" aria-expanded="true" aria-controls="pairBody">Hide pairing details</button>
+      <button class="pair-bar" id="pairBar" type="button" aria-expanded="true" aria-controls="pairBody">Hide connection details</button>
       <div class="pair-body" id="pairBody">
-        <div class="step" id="stepAsk">
-          <p class="lede" id="guestHelp">Connecting to the other device…</p>
-          <p class="fine">Keep the original tab open. Messages stay in these tabs and disappear when you reload.</p>
-        </div>
+        <div class="step" id="stepAsk"><p class="lede" id="guestHelp">Connecting to the other device…</p></div>
         <div class="step" id="stepQR">
-          <div class="paired">
-            <div class="qr-card"><div id="qr" aria-label="Pairing QR code"></div></div>
-            <div class="paired-text">
-              <p class="lede">Scan with your phone’s camera.</p>
-              <p class="fine">Open the link it shows. You’ll connect automatically.</p>
-              <label class="small" for="url" style="margin-top:.85rem">Or copy the private link</label>
-              <div class="row"><input type="text" id="url" spellcheck="false" autocomplete="off" readonly aria-describedby="urlHelp"><button class="secondary" id="copy" type="button">Copy link</button></div>
-              <p class="fine" id="urlHelp">Keep it private. This link lets someone join.</p>
-              <p class="fine" id="copyStatus" role="status"></p>
-            </div>
-          </div>
+          <div class="qr-card"><div id="qr" role="img" aria-label="QR code for the private link"></div></div>
+          <input type="text" id="url" class="sr-only" spellcheck="false" autocomplete="off" readonly aria-label="Private link">
+          <button class="ghost" id="copy" type="button">Copy link</button>
+          <p class="fine" id="copyStatus" role="status"></p>
           <details class="fine"><summary>Connection details</summary><p>Pairing ID: <span id="code"></span></p><p>Safety code: <span id="fpHost"></span></p><p>Compare the safety code on both screens if needed. Messages disappear when you reload.</p></details>
         </div>
-        <button class="secondary" id="endLink" type="button" style="margin-top:.85rem" hidden>End this link</button>
+        <button class="ghost" id="endLink" type="button" hidden>End this link</button>
       </div>
     </section>
-    <div class="recovery" id="recovery" hidden><p id="recoveryText" role="status"></p><button class="secondary" id="retry" type="button">Try again</button> <button class="secondary" id="newLink" type="button">Create a new link</button></div>
-    <div class="log" id="log" role="log" aria-live="polite" aria-relevant="additions"><p class="empty" id="empty">Your messages will appear here once the other device connects.</p></div>
-    <div class="composer"><button class="secondary attach" id="attach" type="button" disabled aria-label="Send a file" title="Send a file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.4 11.05l-8.5 8.5a5.5 5.5 0 01-7.78-7.78l8.85-8.85a3.5 3.5 0 014.95 4.95l-8.86 8.85a1.5 1.5 0 01-2.12-2.12l8.5-8.5"/></svg></button><input type="file" id="file" multiple hidden><label class="sr-only" for="input">Message</label><textarea id="input" rows="1" placeholder="Type a message" maxlength="4000" disabled></textarea><button class="action" id="send" type="button" disabled>Send</button></div>
+    <div class="recovery" id="recovery" hidden><p id="recoveryText" role="status"></p><button class="ghost" id="retry" type="button">Try again</button><button class="ghost" id="newLink" type="button">New link</button></div>
+    <div class="log" id="log" role="log" aria-live="polite" aria-relevant="additions"><p class="empty" id="empty">Messages and files you send will appear here.</p></div>
+    <div class="composer"><button class="icon" id="attach" type="button" disabled aria-label="Send a file" title="Send a file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.4 11.05l-8.5 8.5a5.5 5.5 0 01-7.78-7.78l8.85-8.85a3.5 3.5 0 014.95 4.95l-8.86 8.85a1.5 1.5 0 01-2.12-2.12l8.5-8.5"/></svg></button><input type="file" id="file" multiple hidden><label class="sr-only" for="input">Message</label><textarea id="input" rows="1" placeholder="Message" maxlength="4000" disabled></textarea><button class="icon send" id="send" type="button" disabled aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
   </main>
-  <style>.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}</style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js" integrity="sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR" crossorigin="anonymous"></script>
   <script>
@@ -173,8 +155,8 @@
   function refreshComposer() {
     var ready = openConns().length > 0;
     el.input.disabled = !ready; el.attach.disabled = !ready; el.send.disabled = !ready || sending || !el.input.value.trim();
-    el.input.placeholder=ready ? "Type a message" : "Connect another device to chat";
-    el.send.textContent=sending ? "Sending…" : "Send";
+    el.input.placeholder=ready ? "Message" : "Not connected";
+    el.send.setAttribute("aria-label", sending ? "Sending" : "Send");
     if (ready) setState("live", "Connected · encrypted");
   }
 
@@ -239,7 +221,7 @@
     if (state.closed || !state.conn.open) return false;
     if (state.verified) return true;
     if (openConns().some(function (s) { return s !== state; })) { note("A second device tried to join; it was rejected.", true); closeState(state); return false; }
-    state.verified = true; clearTimeout(state.timeout); clearTimeout(retryTimer); retryTimer=null; retries=0;
+    state.verified = true; document.body.classList.add("paired"); clearTimeout(state.timeout); clearTimeout(retryTimer); retryTimer=null; retries=0;
     el.recovery.hidden=true; el.guestHelp.textContent="Connected. Safety code: " + fingerprint + ".";
     note("Connected. Messages are encrypted between these devices."); collapsePair(true); refreshComposer(); return true;
   }
@@ -313,7 +295,7 @@
   }
   function retryJoin() {
     if (ended || isHost || retryTimer || openConns().length) return;
-    if (retries >= 3) { setState("lost", "Device unavailable"); el.guestHelp.textContent="We couldn’t reach the original device."; recovery("We couldn’t reach the other device. Keep its original tab open, then try again—or scan a fresh QR."); return; }
+    if (retries >= 3) { setState("lost", "Device unavailable"); el.guestHelp.textContent="We couldn’t reach the original device."; recovery("We couldn’t reach the other device. Keep its original tab open, then try again, or scan a fresh QR."); return; }
     retries++; el.recovery.hidden=true; setState("waiting", "Reconnecting…");
     retryTimer=setTimeout(function () { retryTimer=null; connectGuest(); }, 2000);
   }
@@ -327,7 +309,7 @@
     recovery(t === "browser-incompatible" ? "This browser cannot create a direct connection. Try a current version of Safari, Chrome, or Firefox." : "Couldn’t reach the connection service. Check your network and try again.");
   }
   function drawQR(text) {
-    try { if (!window.QRCode) throw new Error("no QR"); if (!qr) qr=new QRCode(el.qr, {text:text,width:352,height:352,colorDark:"#0f2e44",colorLight:"#e8e2d4",correctLevel:QRCode.CorrectLevel.M}); else { qr.clear(); qr.makeCode(text); } }
+    try { if (!window.QRCode) throw new Error("no QR"); if (!qr) qr=new QRCode(el.qr, {text:text,width:352,height:352,colorDark:"#111111",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M}); else { qr.clear(); qr.makeCode(text); } }
     catch (_) { el.qr.parentElement.hidden=true; warn("The QR is unavailable. Use Copy link to open the private link on your other device."); }
   }
   function watchPeer(p) {
@@ -454,7 +436,7 @@
   el.pairBar.addEventListener("click", function () { collapsePair(!el.pair.classList.contains("collapsed")); });
   el.copy.addEventListener("click", async function () {
     try { await navigator.clipboard.writeText(el.url.value); el.copyStatus.textContent="Link copied."; }
-    catch (_) { el.url.focus(); el.url.select(); el.copyStatus.textContent="Select and copy this link."; }
+    catch (_) { el.url.className="urlbox"; el.url.focus(); el.url.select(); el.copyStatus.textContent="Select and copy this link."; }
   });
   el.retry.addEventListener("click", function () { clearTimeout(retryTimer); retryTimer=null; retries=0; if (isHost) location.reload(); else if (key) connectGuest(); });
   el.newLink.addEventListener("click", function () { history.replaceState(null, "", location.pathname+location.search); location.reload(); });
