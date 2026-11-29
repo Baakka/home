@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data: blob:; script-src 'sha256-YHbDzNQO8yJKsCJwS5MPH0fK+N9Nrrx/BD2kp9w12S0=' https://cdnjs.cloudflare.com; connect-src https://0.peerjs.com wss://0.peerjs.com; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data: blob:; script-src 'sha256-ARqgGK/UDBjYp7HReXHx6g0q6s5cVsV7m8sFJV/TUns=' https://cdnjs.cloudflare.com; connect-src https://0.peerjs.com wss://0.peerjs.com https://turn.4st.space; base-uri 'none'; form-action 'none'">
   <title>Direct link</title>
   <style>
     :root { color-scheme:light dark; --bg:#f5f5f3; --surface:#fff; --text:#141518; --muted:#6c7178; --line:rgba(0,0,0,.08); --accent:#2563eb; --them:#e9e9e6; --good:#16a34a; --wait:#d97706; --bad:#dc2626; --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace }
@@ -124,6 +124,7 @@
   var MAX_FILE_BYTES = 50 * 1024 * 1024;
   var MAX_FILE_NAME = 120;
   var BUFFER_HIGH = 1024 * 1024;           // pause chunking while this much is queued in the channel
+  var ICE_URL = "https://turn.4st.space/ice";
   var HELLO = PROTOCOL + "/hello";
   var el = {};
   ["state","stateText","warn","pair","pairBar","stepAsk","stepQR","qr","code","url","fpHost","log","empty","input","send","guestHelp","copy","copyStatus","recovery","recoveryText","retry","newLink","endLink","attach","file","shell"].forEach(function (id) { el[id] = document.getElementById(id); });
@@ -319,13 +320,27 @@
     p.on("error", function () { clearTimeout(timer); });
     p.on("close", function () { clearTimeout(timer); });
   }
+  // Relay credentials let a phone on mobile data or guest Wi-Fi reach the other device when no direct path
+  // exists. If the relay endpoint is unreachable the page carries on without it, so same-network pairing
+  // still works.
+  var iceConfig = null;
+  function loadIce() {
+    if (iceConfig) return Promise.resolve();
+    var ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, 4000);
+    return fetch(ICE_URL, { signal:ctl.signal, credentials:"omit", cache:"no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("relay"); return r.json(); })
+      .then(function (j) { if (j && Array.isArray(j.iceServers) && j.iceServers.length) iceConfig = { iceServers:j.iceServers }; })
+      .catch(function () {})
+      .finally(function () { clearTimeout(timer); });
+  }
+  function newPeer(id) { var opts = { debug:0 }; if (iceConfig) opts.config = iceConfig; return new Peer(id, opts); }
   function shareURL(secret) { return location.origin + location.pathname + "#" + secret; }
   function startHost() {
     isHost = true; var secret = toB64Url(randomBytes(SECRET_BYTES)); setState("waiting", "Creating private link");
-    deriveLink(secret).then(function () { el.code.textContent=myCode; el.fpHost.textContent=fingerprint; el.url.value=shareURL(secret); drawQR(el.url.value); showStep("stepQR"); if (["localhost","127.0.0.1","[::1]"].includes(location.hostname)) warn("A phone cannot open a localhost link from your laptop. Host this HTML file on HTTPS for cross-device pairing."); peer=new Peer(PREFIX + myCode, { debug:0 }); watchPeer(peer); peer.on("open", function () { if (openConns().length) refreshComposer(); else { el.recovery.hidden=true; setState("waiting", "Waiting for device"); } }); peer.on("connection", attach); peer.on("error", onPeerError); peer.on("disconnected", function () { if (!ended && !peer.destroyed) peer.reconnect(); }); }).catch(function () { setState("bad", "Link setup failed"); recovery("Couldn’t create a private link. Try again."); });
+    Promise.all([deriveLink(secret), loadIce()]).then(function () { el.code.textContent=myCode; el.fpHost.textContent=fingerprint; el.url.value=shareURL(secret); drawQR(el.url.value); showStep("stepQR"); if (["localhost","127.0.0.1","[::1]"].includes(location.hostname)) warn("A phone cannot open a localhost link from your laptop. Host this HTML file on HTTPS for cross-device pairing."); peer=newPeer(PREFIX + myCode); watchPeer(peer); peer.on("open", function () { if (openConns().length) refreshComposer(); else { el.recovery.hidden=true; setState("waiting", "Waiting for device"); } }); peer.on("connection", attach); peer.on("error", onPeerError); peer.on("disconnected", function () { if (!ended && !peer.destroyed) peer.reconnect(); }); }).catch(function () { setState("bad", "Link setup failed"); recovery("Couldn’t create a private link. Try again."); });
   }
   function openGuestPeer() {
-    peer=new Peer(PREFIX + "g" + randomCode(9), { debug:0 });
+    peer=newPeer(PREFIX + "g" + randomCode(9));
     watchPeer(peer);
     peer.on("open", connectGuest);
     peer.on("connection", function (conn) { conn.close(); });
@@ -334,7 +349,7 @@
   }
   function startGuest(secret) {
     isHost=false; setState("waiting", "Opening private link…");
-    deriveLink(secret).then(openGuestPeer).catch(function () { el.pair.hidden=true; setState("bad", "Invalid link"); recovery("This private link is incomplete or invalid. Scan the original QR again."); el.retry.hidden=true; });
+    Promise.all([deriveLink(secret), loadIce()]).then(function () { openGuestPeer(); }).catch(function () { el.pair.hidden=true; setState("bad", "Invalid link"); recovery("This private link is incomplete or invalid. Scan the original QR again."); el.retry.hidden=true; });
   }
   // Every post-handshake packet goes through one queue per connection, so sequence
   // numbers leave in order even when text and file chunks are sealed concurrently.
