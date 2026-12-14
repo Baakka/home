@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self'; child-src 'self'; frame-src 'none'; script-src 'sha256-mqSWcAo2MJTOLrYK/M9fBpcR++FG+9V1oydyukx8lUw=' https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js; connect-src https://0.peerjs.com wss://0.peerjs.com https://turn.4st.space; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self'; child-src 'self'; frame-src 'none'; script-src 'sha256-d7ANJA5Yl1M5O4z3SWxyOtTO+WM8WgQYwDb4AWkvOR0=' https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js; connect-src https://0.peerjs.com wss://0.peerjs.com https://turn.4st.space; base-uri 'none'; form-action 'none'">
   <title>Direct link</title>
   <style>
     :root { color-scheme:light dark; --bg:#f5f5f3; --surface:#fff; --text:#141518; --muted:#6c7178; --line:rgba(0,0,0,.08); --accent:#2563eb; --them:#e9e9e6; --good:#16a34a; --wait:#d97706; --bad:#dc2626; --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace }
@@ -466,26 +466,22 @@
   function newJob(handler) { var id=fwNext++; fwJobs[id]=handler; return id; }
   function dropJob(id) { if (!fwJobs[id]) return; delete fwJobs[id]; if (fw) fw.postMessage({ t:"cancel", job:id }); }
 
-  // Phones dim and lock during long transfers, which suspends the page; a screen wake lock keeps it awake while files move.
-  var wake = null;
-  function busy() { return fileBusy || fileQueue.length > 0 || conns.some(function (s) { return s.inc || s.out; }); }
+  // The screen stays awake whenever this page is open and in front: a phone that dims and locks suspends the page,
+  // which drops the connection, a call and any transfer. Browsers release the lock when the page is hidden, so it
+  // is requested again on return. Safari grants it only after a tap, so every tap retries until it holds.
+  var wake = null, asking = false;
   var warnedAwake = false;
-  function remindAwake(size) { if (warnedAwake || size < 64 * 1024 * 1024) return; warnedAwake=true; note("Keep this tab open and the screen on until large files finish."); }
+  function remindAwake(size) { if (warnedAwake || size < 64 * 1024 * 1024) return; warnedAwake=true; note("Keep this tab in front until large files finish."); }
   function holdWake() {
-    if (!busy()) { if (wake) { wake.release().catch(function () {}); wake=null; } return; }
-    if (wake || !navigator.wakeLock || document.visibilityState !== "visible") return;
-    navigator.wakeLock.request("screen").then(function (w) { wake=w; w.addEventListener("release", function () { if (wake === w) wake=null; }); if (!busy()) holdWake(); }).catch(function () {});
+    if (wake || asking || !navigator.wakeLock || document.visibilityState !== "visible") return;
+    asking=true;
+    navigator.wakeLock.request("screen").then(function (w) {
+      asking=false; wake=w; w.addEventListener("release", function () { if (wake === w) wake=null; });
+    }).catch(function () { asking=false; });
   }
   document.addEventListener("visibilitychange", holdWake);
-  // Safari grants a wake lock only from a tap, but once one request in this page was granted that way, later
-  // requests succeed without one. The first tap after pairing therefore makes one request, kept only if busy.
-  var wakePrimed = false;
-  ["pointerdown","keydown"].forEach(function (t) { document.addEventListener(t, function () {
-    if (wake || !navigator.wakeLock || !document.body.classList.contains("paired")) return;
-    if (busy()) { holdWake(); return; }
-    if (wakePrimed) return; wakePrimed=true;
-    navigator.wakeLock.request("screen").then(function (w) { if (busy() && !wake) { wake=w; w.addEventListener("release", function () { if (wake === w) wake=null; }); } else w.release().catch(function () {}); }).catch(function () { wakePrimed=false; });
-  }, true); });
+  ["pointerdown","keydown"].forEach(function (t) { document.addEventListener(t, holdWake, true); });
+  holdWake();
 
   // ---- binary channel ----
   function openBulk(state) {
