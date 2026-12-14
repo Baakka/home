@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data: blob:; script-src 'sha256-1afc9sNyyns2uVNgxrI/1bpiF0X7TKUVRykfFqxHgXQ=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; connect-src https://0.peerjs.com wss://0.peerjs.com https://turn.4st.space; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self'; child-src 'self'; frame-src 'none'; script-src 'sha256-mqSWcAo2MJTOLrYK/M9fBpcR++FG+9V1oydyukx8lUw=' https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js; connect-src https://0.peerjs.com wss://0.peerjs.com https://turn.4st.space; base-uri 'none'; form-action 'none'">
   <title>Direct link</title>
   <style>
     :root { color-scheme:light dark; --bg:#f5f5f3; --surface:#fff; --text:#141518; --muted:#6c7178; --line:rgba(0,0,0,.08); --accent:#2563eb; --them:#e9e9e6; --good:#16a34a; --wait:#d97706; --bad:#dc2626; --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace }
@@ -65,6 +65,7 @@
     .msg.file .bar i { display:block; height:100%; width:0; background:currentColor; transition:width .15s linear }
     .msg.file .thumb { display:block; max-width:100%; max-height:240px; border-radius:12px; margin-bottom:.45rem }
     .msg.file .save { color:inherit; font-weight:600 }
+    .msg.file .cancel { font:inherit; color:inherit; background:none; border:0; padding:0; margin-left:.4rem; text-decoration:underline; cursor:pointer; opacity:.8 }
     .msg.file.bad { outline:1px solid var(--bad) }
 
     .composer { flex-shrink:0; display:flex; gap:.5rem; align-items:flex-end; padding:.6rem .75rem calc(.6rem + env(safe-area-inset-bottom)); border-top:1px solid var(--line) }
@@ -147,11 +148,19 @@
   var SECRET_BYTES = 16;                   // 128 bits; 22 base64url characters in the link
   var MAX_PACKET_BYTES = 64 * 1024;
   var MAX_MESSAGE_LENGTH = 4000;
-  var PROTOCOL = "direct-link/v4";
-  var FILE_CHUNK = 8 * 1024;               // raw bytes per packet; stays under the 16 KiB DataChannel interop limit after base64 and JSON framing
-  var MAX_FILE_BYTES = 50 * 1024 * 1024;
+  var PROTOCOL = "direct-link/v5";
+  // Files travel on a second, binary data channel that both sides open with the same fixed stream id, so no
+  // renegotiation is needed. A web worker reads, encrypts, decrypts and writes to disk; this page only moves
+  // transferable buffers between the worker and the channel.
+  var BULK_ID = 7;
+  var CHUNK_MAX = 65472;                   // plaintext bytes per frame; with its 40 bytes of header and tag a frame stays under 64 KiB
+  var CHUNK_MIN = 16 * 1024;
+  var MAX_FILE_BYTES = 4 * 1024 * 1024 * 1024;
   var MAX_FILE_NAME = 120;
-  var BUFFER_HIGH = 1024 * 1024;           // pause chunking while this much is queued in the channel
+  var WINDOW = 256;                        // frames the sender may run ahead of the receiver's last write acknowledgement (16 MB)
+  var ACK_EVERY = 32;
+  var BULK_HIGH = 8 * 1024 * 1024, BULK_LOW = 2 * 1024 * 1024;
+  var THUMB_MAX = 25 * 1024 * 1024;
   var ICE_URL = "https://turn.4st.space/ice";
   var JSQR_URL = "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js";   // byte-identical to the npm 1.4.0 tarball
   var JSQR_SRI = "sha384-b5Ya4Bq3qCyz39m2ISh+4DxjAIljdeFwK/BsXLuj9gugaNwAcj/ia15fxNZL9Nlx";
@@ -212,18 +221,21 @@
       key = r[2];
     });
   }
-  function aad(kind, sid, seq) { return new TextEncoder().encode(PROTOCOL + "|" + kind + "|" + sid + "|" + seq); }
+  // The sender's role is bound too, so a packet reflected back to the device that sent it fails to decrypt.
+  function myRole() { return isHost ? "host" : "guest"; }
+  function theirRole() { return isHost ? "guest" : "host"; }
+  function aad(kind, sid, seq, role) { return new TextEncoder().encode(PROTOCOL + "|" + role + "|" + kind + "|" + sid + "|" + seq); }
   function seal(plain, kind, sid, seq) {
     var iv = randomBytes(12), bytes = typeof plain === "string" ? new TextEncoder().encode(plain) : plain;
-    return crypto.subtle.encrypt({ name:"AES-GCM", iv:iv, additionalData:aad(kind, sid, seq) }, key, bytes).then(function (ct) {
+    return crypto.subtle.encrypt({ name:"AES-GCM", iv:iv, additionalData:aad(kind, sid, seq, myRole()) }, key, bytes).then(function (ct) {
       return { v:3, t:kind, sid:sid, n:seq, iv:toB64(iv), ct:toB64(ct) };
     });
   }
   function asText(bytes) { return new TextDecoder("utf-8", { fatal:true }).decode(bytes); }
   function unseal(packet) {
     return Promise.resolve().then(function () {
-      if (!packet || packet.v !== 3 || !["hello","ack","msg","fmeta","fchunk","ctl"].includes(packet.t) || typeof packet.sid !== "string" || packet.sid.length < 8 || packet.sid.length > 64 || !Number.isSafeInteger(packet.n) || packet.n < 0 || !validB64(packet.iv) || fromB64(packet.iv).length !== 12 || !validB64(packet.ct) || fromB64(packet.ct).length > MAX_PACKET_BYTES) throw new Error("invalid packet");
-      return crypto.subtle.decrypt({ name:"AES-GCM", iv:fromB64(packet.iv), additionalData:aad(packet.t, packet.sid, packet.n) }, key, fromB64(packet.ct)).then(function (buf) {
+      if (!packet || packet.v !== 3 || !["hello","ack","msg","fmeta","fctl","ctl"].includes(packet.t) || typeof packet.sid !== "string" || packet.sid.length < 8 || packet.sid.length > 64 || !Number.isSafeInteger(packet.n) || packet.n < 0 || !validB64(packet.iv) || fromB64(packet.iv).length !== 12 || !validB64(packet.ct) || fromB64(packet.ct).length > MAX_PACKET_BYTES) throw new Error("invalid packet");
+      return crypto.subtle.decrypt({ name:"AES-GCM", iv:fromB64(packet.iv), additionalData:aad(packet.t, packet.sid, packet.n, theirRole()) }, key, fromB64(packet.ct)).then(function (buf) {
         if (buf.byteLength > MAX_PACKET_BYTES) throw new Error("packet too large");
         return new Uint8Array(buf);
       });
@@ -234,8 +246,8 @@
     var wasVerified=state.verified; state.closed=true; state.verified=false;
     clearTimeout(state.timeout); conns=conns.filter(function (s) { return s!==state; });
     try { state.conn.close(); } catch (_) {}
-    if (state.incoming) { state.incoming.card.fail("Interrupted"); state.incoming = null; }
-    if (fileQueue.length) { note(fileQueue.length + (fileQueue.length === 1 ? " file was" : " files were") + " not sent.", true); fileQueue.length = 0; }
+    endTransfers(state, "Interrupted");
+    if (fileQueue.length && !openConns().length) { note(fileQueue.length + (fileQueue.length === 1 ? " file was" : " files were") + " not sent.", true); fileQueue.length = 0; }
     if (call && !openConns().length) endCall("Call ended: the connection was lost.", true, true);
     refreshComposer();
     if (quiet || ended || openConns().length) return;
@@ -253,12 +265,12 @@
     if (state.closed || !state.conn.open) return false;
     if (state.verified) return true;
     if (openConns().some(function (s) { return s !== state; })) { note("A second device tried to join; it was rejected.", true); closeState(state); return false; }
-    state.verified = true; document.body.classList.add("paired"); clearTimeout(state.timeout); clearTimeout(retryTimer); retryTimer=null; retries=0;
+    state.verified = true; openBulk(state); document.body.classList.add("paired"); clearTimeout(state.timeout); clearTimeout(retryTimer); retryTimer=null; retries=0;
     el.recovery.hidden=true; el.guestHelp.textContent="Connected. Safety code: " + fingerprint + ".";
     note("Connected. Messages are encrypted between these devices."); collapsePair(true); refreshComposer(); return true;
   }
   function attach(conn) {
-    var state = { conn:conn, verified:false, reserved:false, sid:null, localSid:randomId(), sendSeq:1, recvSeq:-1, closed:false, receiveQueue:Promise.resolve(), sendQueue:Promise.resolve(), incoming:null }; conns.push(state);
+    var state = { conn:conn, verified:false, reserved:false, sid:null, localSid:randomId(), sendSeq:1, recvSeq:-1, closed:false, receiveQueue:Promise.resolve(), sendQueue:Promise.resolve(), inc:null, out:null, bulk:null }; conns.push(state);
     state.timeout=setTimeout(function () { closeState(state, "Couldn’t connect. Check that the original tab is open and the link isn’t already in use."); }, 12000);
     conn.on("open", function () {
       if (state.closed) { conn.close(); return; }
@@ -290,23 +302,8 @@
         }
         if (!state.verified || packet.sid !== state.sid) throw new Error("unauthenticated message");
         state.recvSeq = packet.n;
-        if (packet.t === "fmeta") {
-          if (state.incoming) throw new Error("bad file");
-          var meta = JSON.parse(asText(bytes));
-          if (!meta || typeof meta.name !== "string" || typeof meta.type !== "string" || !Number.isSafeInteger(meta.size) || meta.size <= 0 || meta.size > MAX_FILE_BYTES || meta.chunks !== Math.ceil(meta.size / FILE_CHUNK)) throw new Error("bad file");
-          var fname = safeName(meta.name);
-          state.incoming = { name:fname, size:meta.size, type:meta.type, chunks:meta.chunks, parts:[], got:0, card:fileCard("them", fname, meta.size) };
-          state.incoming.card.status("receiving");
-          return;
-        }
-        if (packet.t === "fchunk") {
-          var inc = state.incoming; if (!inc) throw new Error("bad file");
-          var expect = inc.parts.length === inc.chunks - 1 ? inc.size - (inc.chunks - 1) * FILE_CHUNK : FILE_CHUNK;
-          if (bytes.length !== expect) throw new Error("bad file");
-          inc.parts.push(bytes); inc.got += bytes.length; inc.card.progress(inc.got / inc.size);
-          if (inc.parts.length === inc.chunks) { state.incoming = null; inc.card.done(new Blob(inc.parts, { type:safeType(inc.type) })); }
-          return;
-        }
+        if (packet.t === "fmeta") { onFileMeta(state, JSON.parse(asText(bytes))); return; }
+        if (packet.t === "fctl") { onFileControl(state, JSON.parse(asText(bytes))); return; }
         if (packet.t === "ctl") { onCallControl(JSON.parse(asText(bytes))); return; }
         var text = asText(bytes);
         if (text.length > MAX_MESSAGE_LENGTH) throw new Error("message too large");
@@ -403,9 +400,9 @@
       addMsg("me", text); if (el.input.value===draft) el.input.value=""; el.input.style.height="auto"; el.input.focus();
     }).catch(function () { note("Message was not sent. Your draft is still here.", true); }).finally(function () { sending=false; refreshComposer(); });
   }
-  function fmtSize(n) { if (n < 1024) return n + " B"; if (n < 1048576) return (n / 1024).toFixed(n < 10240 ? 1 : 0) + " KB"; return (n / 1048576).toFixed(n < 10485760 ? 1 : 0) + " MB"; }
+  function fmtSize(n) { if (n < 1024) return n + " B"; if (n < 1048576) return (n / 1024).toFixed(n < 10240 ? 1 : 0) + " KB"; if (n < 1073741824) return (n / 1048576).toFixed(n < 10485760 ? 1 : 0) + " MB"; return (n / 1073741824).toFixed(2) + " GB"; }
   // Path separators, control characters and bidi overrides are stripped so a name cannot escape a folder or disguise its extension.
-  function safeName(n) { n = String(n || "").replace(/[\/\\\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, "_").replace(/^\.+/, "").trim(); if (!n) n = "file"; return n.length > MAX_FILE_NAME ? n.slice(0, MAX_FILE_NAME) : n; }
+  function safeName(n) { n = String(n || "").replace(/[\/\\\u0000-\u001f\u007f‪-‮⁦-⁩]/g, "_").replace(/^\.+/, "").trim(); if (!n) n = "file"; return n.length > MAX_FILE_NAME ? n.slice(0, MAX_FILE_NAME) : n; }
   // Only image types are kept for inline preview; everything else is saved as an opaque download so a received HTML or SVG file is never rendered under this origin.
   function safeType(t) { return /^image\/(png|jpeg|gif|webp|avif|bmp)$/.test(t) ? t : "application/octet-stream"; }
   function fileCard(who, name, size) {
@@ -416,39 +413,188 @@
     var bar=document.createElement("div"); bar.className="bar"; var fill=document.createElement("i"); bar.appendChild(fill);
     d.appendChild(n); d.appendChild(m); d.appendChild(bar); el.log.appendChild(d);
     if (follow || who === "me") el.log.scrollTop=el.log.scrollHeight;
-    var sizeText=fmtSize(size);
+    var sizeText=fmtSize(size), stop=null, t0=0, b0=0, rate="", shown=-1, line=document.createElement("span"); m.appendChild(line);
+    function text(s) { line.textContent=sizeText + " · " + s; }
+    function finish() { bar.remove(); if (stop) { stop.remove(); stop=null; } }
     return {
-      status:function (s) { m.textContent=sizeText + " · " + s; },
-      progress:function (p) { var pct=Math.min(100, Math.round(p * 100)); fill.style.width=pct + "%"; m.textContent=sizeText + " · " + pct + "%"; },
-      done:function (blob) {
-        bar.remove();
-        if (!blob) { m.textContent=sizeText + " · sent"; return; }
-        var url=URL.createObjectURL(blob);
-        if (blob.type.indexOf("image/") === 0) { var img=document.createElement("img"); img.src=url; img.alt=name; img.className="thumb"; d.insertBefore(img, n); img.addEventListener("load", function () { if (follow) el.log.scrollTop=el.log.scrollHeight; }); }
-        var a=document.createElement("a"); a.href=url; a.download=name; a.textContent="Save"; a.className="save";
+      status:function (s) { text(s); },
+      cancelable:function (fn) {
+        stop=document.createElement("button"); stop.type="button"; stop.className="cancel"; stop.textContent="Cancel";
+        stop.addEventListener("click", function () { fn(); }); m.appendChild(stop);
+      },
+      final:function (s) { if (stop) { stop.remove(); stop=null; } text(s); },
+      progress:function (p, bytes) {
+        var pct=Math.min(100, Math.floor(p * 100)), now=performance.now();
+        if (!t0) { t0=now; b0=bytes; } else if (now - t0 > 1500) { rate=" · " + fmtSize(Math.round((bytes - b0) * 1000 / (now - t0))) + "/s"; t0=now; b0=bytes; }
+        var label=pct + "%" + rate; if (label === shown) return;   // the DOM is touched only when the text changes
+        shown=label; fill.style.width=pct + "%"; text(label);
+      },
+      done:function (file, type) {
+        finish();
+        if (!file) { m.textContent=sizeText + " · sent"; return; }
+        if (type !== "application/octet-stream" && file.size <= THUMB_MAX) {
+          var img=document.createElement("img"); img.src=URL.createObjectURL(new Blob([file], { type:type })); img.alt=name; img.className="thumb"; d.insertBefore(img, n);
+          img.addEventListener("load", function () { if (follow) el.log.scrollTop=el.log.scrollHeight; });
+        }
+        // The received file stays where the worker wrote it; the link points at it without copying it into memory.
+        var a=document.createElement("a"); a.href=URL.createObjectURL(file.slice(0, file.size, "application/octet-stream")); a.download=name; a.textContent="Save"; a.className="save";
         m.textContent=sizeText + " · "; m.appendChild(a);
         if (follow) el.log.scrollTop=el.log.scrollHeight;
       },
-      fail:function (why) { bar.remove(); d.classList.add("bad"); m.textContent=sizeText + " · " + why; }
+      fail:function (why) { finish(); d.classList.add("bad"); m.textContent=sizeText + " · " + why; }
     };
   }
-  function drain(state) {
-    var dc=state.conn.dataChannel;
-    if (state.closed || !dc || dc.bufferedAmount < BUFFER_HIGH) return Promise.resolve();
-    return new Promise(function (r) { setTimeout(r, 40); }).then(function () { return drain(state); });
+
+  // ---- background worker ----
+  var WORKER_URL = "worker.js?v=e26ddb15c2da";
+  var tabId = hex(randomBytes(8)).toLowerCase(), fw = null, fwKey = null, fwJobs = Object.create(null), fwNext = 1;
+  // The lock lives as long as this tab; the worker deletes received files of tabs that no longer hold theirs.
+  if (navigator.locks && navigator.locks.request) navigator.locks.request("direct-link-tab-" + tabId, function () { return new Promise(function () {}); }).catch(function () {});
+  function worker() {
+    if (!fw) {
+      fw = new Worker(WORKER_URL);
+      fw.onmessage = function (e) { var msg=e.data || {}, job=fwJobs[msg.job]; if (job) job(msg); };
+      // A worker that failed to load is dropped so the next transfer starts a fresh one instead of waiting forever.
+      fw.onerror = function (e) { if (e && e.preventDefault) e.preventDefault(); fw=null; fwKey=null; Object.keys(fwJobs).forEach(function (k) { fwJobs[k]({ t:"error", why:"failed" }); }); };
+      fw.postMessage({ t:"sweep", keep:tabId });
+    }
+    if (key && fwKey !== key) { fw.postMessage({ t:"init", protocol:PROTOCOL, key:key }); fwKey = key; }
+    return fw;
   }
+  // Received files of closed tabs are removed a few seconds after load, off the critical path.
+  setTimeout(function () { try { worker(); } catch (_) {} }, 3000);
+  function newJob(handler) { var id=fwNext++; fwJobs[id]=handler; return id; }
+  function dropJob(id) { if (!fwJobs[id]) return; delete fwJobs[id]; if (fw) fw.postMessage({ t:"cancel", job:id }); }
+
+  // Phones dim and lock during long transfers, which suspends the page; a screen wake lock keeps it awake while files move.
+  var wake = null;
+  function busy() { return fileBusy || fileQueue.length > 0 || conns.some(function (s) { return s.inc || s.out; }); }
+  var warnedAwake = false;
+  function remindAwake(size) { if (warnedAwake || size < 64 * 1024 * 1024) return; warnedAwake=true; note("Keep this tab open and the screen on until large files finish."); }
+  function holdWake() {
+    if (!busy()) { if (wake) { wake.release().catch(function () {}); wake=null; } return; }
+    if (wake || !navigator.wakeLock || document.visibilityState !== "visible") return;
+    navigator.wakeLock.request("screen").then(function (w) { wake=w; w.addEventListener("release", function () { if (wake === w) wake=null; }); if (!busy()) holdWake(); }).catch(function () {});
+  }
+  document.addEventListener("visibilitychange", holdWake);
+  // Safari grants a wake lock only from a tap, but once one request in this page was granted that way, later
+  // requests succeed without one. The first tap after pairing therefore makes one request, kept only if busy.
+  var wakePrimed = false;
+  ["pointerdown","keydown"].forEach(function (t) { document.addEventListener(t, function () {
+    if (wake || !navigator.wakeLock || !document.body.classList.contains("paired")) return;
+    if (busy()) { holdWake(); return; }
+    if (wakePrimed) return; wakePrimed=true;
+    navigator.wakeLock.request("screen").then(function (w) { if (busy() && !wake) { wake=w; w.addEventListener("release", function () { if (wake === w) wake=null; }); } else w.release().catch(function () {}); }).catch(function () { wakePrimed=false; });
+  }, true); });
+
+  // ---- binary channel ----
+  function openBulk(state) {
+    var pc=state.conn.peerConnection, dc;
+    if (state.bulk || !pc) return;
+    try { dc=pc.createDataChannel("direct-link-files", { negotiated:true, id:BULK_ID, ordered:true }); } catch (_) { return; }
+    dc.binaryType="arraybuffer"; dc.bufferedAmountLowThreshold=BULK_LOW;
+    dc.onmessage=function (e) { onFrame(state, e.data); };
+    dc.onopen=function () { pumpOut(state); };
+    dc.onbufferedamountlow=function () { pumpOut(state); };
+    dc.onclose=function () { if (state.bulk === dc) { state.bulk=null; endTransfers(state, "Interrupted"); } };
+    state.bulk=dc;
+  }
+  function chunkSize(state) {
+    var max=state.conn.peerConnection && state.conn.peerConnection.sctp && state.conn.peerConnection.sctp.maxMessageSize;
+    return Math.max(CHUNK_MIN, Math.min(CHUNK_MAX, max ? max - 64 : CHUNK_MAX));
+  }
+  function fctl(state, msg) { return transmit(state, "fctl", JSON.stringify(msg)).catch(function () {}); }
+  function endTransfers(state, why) {
+    if (state.out) finishOut(state, why);
+    if (state.inc) finishIn(state, why);
+    if (state.bulk) { var dc=state.bulk; state.bulk=null; try { dc.close(); } catch (_) {} }
+  }
+
+  // ---- sending ----
   function sendFile(state, file) {
-    var name=safeName(file.name), chunks=Math.ceil(file.size / FILE_CHUNK), card=fileCard("me", name, file.size); card.status("sending");
-    return transmit(state, "fmeta", JSON.stringify({ name:name, size:file.size, type:file.type || "", chunks:chunks })).then(function () {
-      var i=0;
-      function next() {
-        if (i >= chunks) return;
-        return file.slice(i * FILE_CHUNK, Math.min(file.size, (i + 1) * FILE_CHUNK)).arrayBuffer()
-          .then(function (buf) { return drain(state).then(function () { return transmit(state, "fchunk", new Uint8Array(buf)); }); })
-          .then(function () { i++; card.progress(i / chunks); return next(); });
+    return new Promise(function (resolve) {
+      var name=safeName(file.name), chunk=chunkSize(state), chunks=Math.ceil(file.size / chunk), fid=hex(randomBytes(16)).toLowerCase();
+      var card=fileCard("me", name, file.size);
+      if (!state.bulk) { card.fail("Not sent: this connection has no file channel"); resolve(); return; }
+      var o=state.out={ fid:fid, card:card, size:file.size, chunk:chunk, chunks:chunks, ready:false, sent:0, acked:0, pulled:0, queue:[], resolve:resolve, job:0 };
+      o.job=newJob(function (msg) {
+        if (state.out !== o) return;
+        if (msg.t === "frame") { o.pulled--; o.queue.push(msg.frame); pumpOut(state); }
+        else if (msg.t === "error") { fctl(state, { op:"cancel", fid:fid }); finishOut(state, msg.why === "the file could not be read" ? "Not sent: the file could not be read" : "Not sent"); }
+      });
+      worker().postMessage({ t:"send", job:o.job, file:file, fid:fid, sid:state.sid, role:myRole(), size:file.size, chunk:chunk, chunks:chunks });
+      card.status("waiting for the other device"); card.cancelable(function () { if (state.out === o) { fctl(state, { op:"cancel", fid:fid }); finishOut(state, "Cancelled"); } });
+      holdWake(); remindAwake(file.size);
+      transmit(state, "fmeta", JSON.stringify({ fid:fid, name:name, size:file.size, type:file.type || "", chunk:chunk, chunks:chunks })).catch(function () { finishOut(state, "Not sent"); });
+    });
+  }
+  // Sends what the worker has sealed while the channel's buffer has room, and asks the worker for more while
+  // the receiver is less than WINDOW frames behind. Memory on both sides stays bounded at any file size.
+  function pumpOut(state) {
+    var o=state.out, dc=state.bulk;
+    if (!o || !o.ready || !dc || dc.readyState !== "open") return;
+    while (o.queue.length && dc.bufferedAmount < BULK_HIGH) {
+      try { dc.send(o.queue.shift()); } catch (_) { fctl(state, { op:"cancel", fid:o.fid }); finishOut(state, "Not sent"); return; }
+      o.sent++;
+    }
+    // Once every frame is out, cancelling could no longer stop the other device keeping the file.
+    if (o.sent === o.chunks && !o.finishing) { o.finishing=true; o.card.final("finishing"); }
+    if (o.queue.length || dc.bufferedAmount >= BULK_HIGH) return;
+    var want=Math.min(o.chunks, o.acked + WINDOW) - o.sent - o.pulled;
+    if (want > 0 && o.pulled < 16) { var n=Math.min(want, 16 - o.pulled); o.pulled += n; fw.postMessage({ t:"pull", job:o.job, n:n }); }
+  }
+  function finishOut(state, why) {
+    var o=state.out; if (!o) return;
+    state.out=null; delete fwJobs[o.job]; if (fw) fw.postMessage({ t:"cancel", job:o.job }); o.queue.length=0;
+    if (why) o.card.fail(why); else o.card.done(null);
+    o.resolve(); holdWake();
+  }
+
+  // ---- receiving ----
+  function onFileMeta(state, meta) {
+    if (!meta || typeof meta.fid !== "string" || !/^[0-9a-f]{32}$/.test(meta.fid) || typeof meta.name !== "string" || typeof meta.type !== "string" ||
+        !Number.isSafeInteger(meta.size) || meta.size <= 0 || meta.size > MAX_FILE_BYTES ||
+        !Number.isSafeInteger(meta.chunk) || meta.chunk < CHUNK_MIN || meta.chunk > CHUNK_MAX || meta.chunks !== Math.ceil(meta.size / meta.chunk)) throw new Error("bad file");
+    if (state.inc) throw new Error("bad file");
+    var name=safeName(meta.name), card=fileCard("them", name, meta.size);
+    var inc=state.inc={ fid:meta.fid, tag:meta.fid.slice(0, 16), name:name, type:safeType(meta.type), size:meta.size, chunk:meta.chunk, chunks:meta.chunks, card:card, ready:false, got:0, acked:0, job:0 };
+    inc.job=newJob(function (msg) {
+      if (state.inc !== inc) return;
+      if (msg.t === "ready") { inc.ready=true; card.status("receiving"); fctl(state, { op:"ready", fid:inc.fid }); }
+      else if (msg.t === "progress") {
+        card.progress(msg.written / inc.chunks, Math.min(inc.size, msg.written * inc.chunk));
+        if (msg.written - inc.acked >= ACK_EVERY && msg.written < inc.chunks) { inc.acked=msg.written; fctl(state, { op:"ack", fid:inc.fid, n:msg.written }); }
       }
-      return next();
-    }).then(function () { card.done(null); }).catch(function () { card.fail("Not sent"); });
+      else if (msg.t === "done") { fctl(state, { op:"done", fid:inc.fid }); state.inc=null; delete fwJobs[inc.job]; card.done(msg.file, inc.type); holdWake(); }
+      else if (msg.t === "error") {
+        var why = msg.why === "not enough storage" ? "not enough storage on this device" : msg.why === "too large for this browser" ? "too large for this browser" : "could not be saved";
+        fctl(state, { op:"cancel", fid:inc.fid, why:why }); finishIn(state, "Not received: " + why);
+      }
+    });
+    card.status("preparing"); card.cancelable(function () { if (state.inc === inc) { fctl(state, { op:"cancel", fid:inc.fid }); finishIn(state, "Cancelled"); } });
+    holdWake(); remindAwake(inc.size);
+    worker().postMessage({ t:"recv", job:inc.job, tab:tabId, fid:inc.fid, sid:state.sid, role:theirRole(), size:inc.size, chunk:inc.chunk, chunks:inc.chunks });
+  }
+  function onFrame(state, data) {
+    var inc=state.inc;
+    if (!(data instanceof ArrayBuffer) || !inc || !inc.ready || state.closed) return;   // frames of a cancelled transfer may still be in flight
+    if (data.byteLength < 41 || data.byteLength > inc.chunk + 40 || hex(new Uint8Array(data, 0, 8)).toLowerCase() !== inc.tag) return;
+    if (++inc.got > inc.chunks || inc.got - inc.acked > WINDOW + ACK_EVERY) { fctl(state, { op:"cancel", fid:inc.fid }); finishIn(state, "Not received: protocol error"); return; }
+    fw.postMessage({ t:"frame", job:inc.job, frame:data }, [data]);
+  }
+  function finishIn(state, why) {
+    var inc=state.inc; if (!inc) return;
+    state.inc=null; dropJob(inc.job); inc.card.fail(why); holdWake();
+  }
+  function onFileControl(state, msg) {
+    if (!msg || typeof msg.op !== "string" || typeof msg.fid !== "string") throw new Error("bad control");
+    var o=state.out, inc=state.inc;
+    if (o && msg.fid === o.fid) {
+      if (msg.op === "ready") { o.ready=true; o.card.status("0%"); pumpOut(state); }
+      else if (msg.op === "ack") { if (!Number.isSafeInteger(msg.n) || msg.n < o.acked || msg.n > o.sent) throw new Error("bad control"); o.acked=msg.n; o.card.progress(o.acked / o.chunks, Math.min(o.size, o.acked * o.chunk)); pumpOut(state); }
+      else if (msg.op === "done") { if (o.sent !== o.chunks) throw new Error("bad control"); finishOut(state, null); }
+      else if (msg.op === "cancel") finishOut(state, typeof msg.why === "string" && /^[a-z ]{1,60}$/.test(msg.why) ? "Not sent: " + msg.why : "Cancelled by the other device");
+    } else if (inc && msg.fid === inc.fid && msg.op === "cancel") finishIn(state, "Cancelled by the other device");
   }
   function pumpFiles() {
     if (fileBusy || !fileQueue.length) return;
