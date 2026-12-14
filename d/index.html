@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self'; child-src 'self'; frame-src 'none'; script-src 'sha256-d7ANJA5Yl1M5O4z3SWxyOtTO+WM8WgQYwDb4AWkvOR0=' https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js; connect-src https://0.peerjs.com wss://0.peerjs.com https://turn.4st.space; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self'; child-src 'self'; frame-src 'none'; script-src 'sha256-xGiidOKk9zA+RDXzZJLe3rilJVpmtZQzxlQV7QPPiuw=' https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js; connect-src https://turn.4st.space wss://signal.4st.space; base-uri 'none'; form-action 'none'">
   <title>Direct link</title>
   <style>
     :root { color-scheme:light dark; --bg:#f5f5f3; --surface:#fff; --text:#141518; --muted:#6c7178; --line:rgba(0,0,0,.08); --accent:#2563eb; --them:#e9e9e6; --good:#16a34a; --wait:#d97706; --bad:#dc2626; --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace }
@@ -137,13 +137,13 @@
     <button class="ghost scan-close" id="scanClose" type="button">Cancel</button>
   </div>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js" integrity="sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR" crossorigin="anonymous"></script>
   <script>
-/* Direct link v4. Serve the finished HTML over HTTPS. */
+/* Direct link v5. Serve the finished HTML over HTTPS, next to worker.js. */
 (function () {
   "use strict";
 
-  var PREFIX = "dlnk-";
+  var SIGNAL_URL = "wss://signal.4st.space/room/";
+  var CTL_ID = 0;                          // negotiated stream id of the encrypted message channel
   var ALPHA = "abcdefghjkmnpqrstuvwxyz23456789"; // 31 symbols; unbiased sampling below.
   var SECRET_BYTES = 16;                   // 128 bits; 22 base64url characters in the link
   var MAX_PACKET_BYTES = 64 * 1024;
@@ -167,7 +167,8 @@
   var HELLO = PROTOCOL + "/hello";
   var el = {};
   ["state","stateText","warn","pair","pairBar","stepAsk","stepQR","qr","code","url","fpHost","log","empty","input","send","guestHelp","copy","copyStatus","recovery","recoveryText","retry","newLink","endLink","attach","file","shell","scan","scanner","scanVideo","scanHint","scanClose","callBtn","callbar","callText","callMute","callMusic","callAccept","callEnd","callAudio"].forEach(function (id) { el[id] = document.getElementById(id); });
-  var peer = null, conns = [], qr = null, isHost = true, myCode = "", key = null, fingerprint = "", retries = 0, sending = false, retryTimer = null, ended = false, fileQueue = [], fileBusy = false;
+  var conns = [], qr = null, isHost = true, myCode = "", key = null, fingerprint = "", authHex = "", sending = false, ended = false, fileQueue = [], fileBusy = false;
+  var mySession = hex(randomBytes(8)).toLowerCase();   // this page load; the signalling room addresses it
 
   function randomBytes(n) { var b = new Uint8Array(n); crypto.getRandomValues(b); return b; }
   function randomCode(n) {
@@ -197,29 +198,34 @@
     el.input.disabled = !ready; el.attach.disabled = !ready; el.callBtn.disabled = !ready || !!call; el.send.disabled = !ready || sending || !el.input.value.trim();
     el.input.placeholder=ready ? "Message" : "Not connected";
     el.send.setAttribute("aria-label", sending ? "Sending" : "Send");
-    if (ready) setState("live", "Connected · encrypted");
+    if (!ready || ended) return;
+    var link = openConns()[0].link;
+    // During a network change the channel stays open and queues; the header says so until a path is back.
+    if (link && link.downSince) setState("waiting", "Reconnecting…"); else setState("live", "Connected · encrypted");
   }
 
   function toB64Url(bytes) { return toB64(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
   function validSecret(s) { return typeof s === "string" && /^[A-Za-z0-9_-]{22}$/.test(s); }
   function fromB64Url(s) { if (!validSecret(s)) throw new Error("invalid token"); var padded=s.replace(/-/g,"+").replace(/_/g,"/") + "=".repeat((4 - s.length % 4) % 4); return fromB64(padded); }
-  // The link carries one 128-bit secret. HKDF splits it into the peer ID, the AES key and the safety code, so the
-  // signalling server only ever sees a one-way derivative of the secret and the link stays short.
+  // The link carries one 128-bit secret. HKDF splits it into the AES key, the safety code and a room proof; the room
+  // ID is the start of the proof's hash. The signalling server only ever sees one-way derivatives of the secret, and
+  // can check a proof against its room without storing anything.
   function deriveLink(secret) {
     function params(label) { return { name:"HKDF", hash:"SHA-256", salt:new Uint8Array(0), info:new TextEncoder().encode(PROTOCOL + "/" + label) }; }
     return Promise.resolve().then(function () {
       return crypto.subtle.importKey("raw", fromB64Url(secret), "HKDF", false, ["deriveBits","deriveKey"]);
     }).then(function (ikm) {
       return Promise.all([
-        crypto.subtle.deriveBits(params("id"), ikm, 80),
         crypto.subtle.deriveBits(params("fp"), ikm, 64),
-        crypto.subtle.deriveKey(params("key"), ikm, { name:"AES-GCM", length:256 }, false, ["encrypt","decrypt"])
+        crypto.subtle.deriveKey(params("key"), ikm, { name:"AES-GCM", length:256 }, false, ["encrypt","decrypt"]),
+        crypto.subtle.deriveBits(params("room-proof"), ikm, 128)
       ]);
     }).then(function (r) {
-      myCode = hex(new Uint8Array(r[0])).toLowerCase();
-      fingerprint = hex(new Uint8Array(r[1])).replace(/(.{4})(.{4})(.{4})(.{4})/, "$1-$2-$3-$4");
-      key = r[2];
-    });
+      fingerprint = hex(new Uint8Array(r[0])).replace(/(.{4})(.{4})(.{4})(.{4})/, "$1-$2-$3-$4");
+      key = r[1];
+      authHex = hex(new Uint8Array(r[2])).toLowerCase();
+      return crypto.subtle.digest("SHA-256", new TextEncoder().encode(authHex));
+    }).then(function (d) { myCode = hex(new Uint8Array(d)).toLowerCase().slice(0, 20); });
   }
   // The sender's role is bound too, so a packet reflected back to the device that sent it fails to decrypt.
   function myRole() { return isHost ? "host" : "guest"; }
@@ -250,30 +256,29 @@
     if (fileQueue.length && !openConns().length) { note(fileQueue.length + (fileQueue.length === 1 ? " file was" : " files were") + " not sent.", true); fileQueue.length = 0; }
     if (call && !openConns().length) endCall("Call ended: the connection was lost.", true, true);
     refreshComposer();
-    if (quiet || ended || openConns().length) return;
+    if (ended || openConns().length) return;
+    if (quiet) { waitingForOther(); return; }
     if (isHost) {
       setState("waiting", "Waiting for device");
-      if (wasVerified) { collapsePair(false); note("Other device disconnected. Keep this tab open to reconnect."); }
+      if (wasVerified) { collapsePair(false); note((message ? message + " " : "") + "Other device disconnected. Keep this tab open to reconnect."); }
     } else {
-      setState("lost", "Not connected");
-      el.guestHelp.textContent="The connection is closed. Your messages stay here until you reload.";
-      recovery(message || "Keep the original tab open and try again. The link may already be in use on another device.");
-      if (wasVerified) { note("Connection lost. Trying to reconnect…"); retryJoin(); }
+      waitingForOther();
+      if (wasVerified) note(message ? message + " Waiting for the other device to come back…" : "Connection lost. Waiting for the other device to come back…", !!message);
     }
   }
   function markVerified(state) {
-    if (state.closed || !state.conn.open) return false;
+    if (ended || state.closed || !state.conn.open) return false;
     if (state.verified) return true;
     if (openConns().some(function (s) { return s !== state; })) { note("A second device tried to join; it was rejected.", true); closeState(state); return false; }
-    state.verified = true; openBulk(state); document.body.classList.add("paired"); clearTimeout(state.timeout); clearTimeout(retryTimer); retryTimer=null; retries=0;
+    state.verified = true; openBulk(state); document.body.classList.add("paired"); clearTimeout(state.timeout); hostRetry=0;
     el.recovery.hidden=true; el.guestHelp.textContent="Connected. Safety code: " + fingerprint + ".";
     note("Connected. Messages are encrypted between these devices."); collapsePair(true); refreshComposer(); return true;
   }
   function attach(conn) {
     var state = { conn:conn, verified:false, reserved:false, sid:null, localSid:randomId(), sendSeq:1, recvSeq:-1, closed:false, receiveQueue:Promise.resolve(), sendQueue:Promise.resolve(), inc:null, out:null, bulk:null }; conns.push(state);
-    state.timeout=setTimeout(function () { closeState(state, "Couldn’t connect. Check that the original tab is open and the link isn’t already in use."); }, 12000);
+    state.timeout=setTimeout(function () { closeState(state, "", true); if (!openConns().length) waitingForOther(); }, 25000);
     conn.on("open", function () {
-      if (state.closed) { conn.close(); return; }
+      if (state.closed || ended) { conn.close(); return; }
       if (!openConns().length) setState("waiting", "Securing connection…");
       if (!isHost) seal(JSON.stringify({ hello:HELLO, sid:state.localSid }), "hello", state.localSid, 0).then(function (p) { if (conn.open) conn.send(p); }).catch(function () { closeState(state); });
       refreshComposer();
@@ -314,72 +319,364 @@
       });
     });
     conn.on("close", function () { closeState(state); });
-    conn.on("error", function () { closeState(state, "The connection failed. Check your network, then try again."); });
+    conn.on("error", function () { closeState(state, "The connection failed."); });
+    return state;
   }
-  function connectGuest() {
-    if (ended || openConns().length) return;
-    conns.slice().forEach(function (s) { closeState(s, "", true); });
-    el.recovery.hidden=true; el.guestHelp.textContent="Connecting to the other device…"; setState("waiting", "Connecting…");
-    if (peer && !peer.destroyed && !peer.disconnected) attach(peer.connect(PREFIX + myCode, { reliable:true, serialization:"json" }));
-    else { if (peer && !peer.destroyed) peer.destroy(); openGuestPeer(); }
+  // ---- signalling and the connection ----
+  // The page owns one RTCPeerConnection per pairing. Setup messages travel through this link's room on
+  // signal.4st.space, sealed with the link key and addressed to one page session, so the service relays
+  // ciphertext it can neither read nor forge. Each side's DTLS fingerprint sits inside a sealed description,
+  // which means nobody in the middle can take over the encrypted transport. The host always makes the offers,
+  // so the two sides never negotiate at the same time. Audio rides on the same connection from the start, so a
+  // call needs no further setup, and after a network change the host restarts ICE on the same connection.
+  var sig = null, sigUp = false, sigRetry = 0, sigTimer = null, sigRx = 0, sigIn = Promise.resolve();
+  var retired = [];   // pairings this guest has closed, so a recorded offer for one cannot reopen it
+  var links = Object.create(null), present = Object.create(null), hostRetry = 0, hostRetryTimer = null;
+  function validId(id) { return typeof id === "string" && /^[0-9a-f]{16}$/.test(id); }
+  function noop() {}
+  function openSignal() {
+    if (ended || sig || !key) return;
+    clearTimeout(sigTimer); sigTimer = null;
+    var ws;
+    try { ws = new WebSocket(SIGNAL_URL + myCode); } catch (_) { scheduleSignal(); return; }
+    sig = ws; sigRx = Date.now();
+    // A socket can die without closing, after a network change or when a phone wakes. The room answers every
+    // ping, so a socket that has heard nothing for 40 seconds is replaced rather than trusted.
+    var ping = setInterval(function () {
+      if (sig !== ws) { clearInterval(ping); return; }
+      if (Date.now() - sigRx > 40000) { kickSignal(); return; }
+      if (ws.readyState === 1) ws.send('{"t":"ping"}');
+    }, 15000);
+    ws.onopen = function () { sigRx = Date.now(); ws.send(JSON.stringify({ t:"join", role:myRole(), id:mySession, auth:authHex })); };
+    ws.onmessage = function (e) { if (sig === ws && typeof e.data === "string") { sigRx = Date.now(); onSignal(e.data); } };
+    ws.onclose = function (e) {
+      clearInterval(ping);
+      if (sig !== ws) return;
+      sig = null; sigUp = false; present = Object.create(null);
+      if (ended) return;
+      if (e.code === 4000) { takenOver(); return; }
+      if (e.code === 4003) { failLink("The signalling service rejected this link. Try again later, or create a new link."); return; }
+      if (!openConns().length) setState("waiting", "Reconnecting…");
+      scheduleSignal();
+    };
   }
-  function retryJoin() {
-    if (ended || isHost || retryTimer || openConns().length) return;
-    if (retries >= 3) { setState("lost", "Device unavailable"); el.guestHelp.textContent="We couldn’t reach the original device."; recovery("We couldn’t reach the other device. Keep its original tab open, then try again, or scan a fresh QR."); return; }
-    retries++; el.recovery.hidden=true; setState("waiting", "Reconnecting…");
-    retryTimer=setTimeout(function () { retryTimer=null; connectGuest(); }, 2000);
+  function scheduleSignal() {
+    if (ended || sigTimer || sig) return;
+    var delay = Math.min(30000, 1000 * Math.pow(2, sigRetry++)) * (0.5 + Math.random() / 2);
+    sigTimer = setTimeout(function () { sigTimer = null; openSignal(); }, delay);
   }
-  function onPeerError(err) {
+  function closeSignal() {
+    clearTimeout(sigTimer); sigTimer = null;
+    var ws = sig; sig = null; sigUp = false; present = Object.create(null);
+    if (ws) try { ws.close(1000); } catch (_) {}
+  }
+  // Drop the current socket and connect again now, without waiting for the browser to notice it is dead.
+  function kickSignal() {
+    if (ended || !key) return;
+    closeSignal(); sigRetry = 0; openSignal();
+  }
+  window.addEventListener("online", function () { if (key && !ended) kickSignal(); });
+  function onSignal(text) {
     if (ended) return;
-    var t = err && err.type;
-    if (openConns().length) return;
-    conns.slice().forEach(function (s) { closeState(s, "", true); });
-    if (t === "peer-unavailable") { retryJoin(); return; }
-    setState("lost", "Connection unavailable"); refreshComposer();
-    recovery(t === "browser-incompatible" ? "This browser cannot create a direct connection. Try a current version of Safari, Chrome, or Firefox." : "Couldn’t reach the connection service. Check your network and try again.");
+    var m; try { m = JSON.parse(text); } catch (_) { return; }
+    if (!m || typeof m.t !== "string") return;
+    if (m.t === "joined") {
+      sigUp = true; sigRetry = 0;
+      var others = (Array.isArray(m.peers) ? m.peers : []).filter(function (p) { return p && validId(p.id) && p.role === theirRole(); });
+      others.forEach(function (p) { peerPresent(p.id); });
+      if (!others.length && !openConns().length) waitingForOther();
+      return;
+    }
+    if (m.t === "peer" && validId(m.id) && m.role === theirRole()) { if (m.present) peerPresent(m.id); else peerAbsent(m.id); return; }
+    if (m.t === "signal" && validId(m.from) && typeof m.data === "string" && m.data.length < 65536) {
+      sigIn = sigIn.then(function () { return onSealedSignal(m.from, m.data); }).catch(noop);
+    }
+  }
+  function waitingForOther() {
+    if (isHost) setState("waiting", "Waiting for device");
+    else { setState("waiting", "Waiting for the other device"); el.guestHelp.textContent = "Waiting for the other device. Keep its original tab open."; }
+  }
+  // One other member at a time: a newer device or tab in the other role replaces an older one.
+  // A connection that is verified and working stays until it closes on its own: a real newcomer replaces it
+  // only after the old tab has gone, which closes it, so the room alone cannot cut a working pairing.
+  function peerPresent(id) {
+    present = Object.create(null); present[id] = true;
+    var busy = false;
+    Object.keys(links).forEach(function (k) { if (k === id) return; if (settled(links[k])) busy = true; else dropLink(links[k]); });
+    var link = links[id];
+    if (isHost) {
+      clearTimeout(hostRetryTimer); hostRetryTimer = null;
+      if (!link) { hostRetry = 0; if (!busy) offerTo(id); }
+      else if (!healthy(link)) restartLink(link);
+    }
+    else if (link && !healthy(link)) askRestart(link);
+  }
+  function settled(link) { return !link.closed && link.state && link.state.verified && healthy(link); }
+  function currentPeer() { return Object.keys(present)[0] || null; }
+  // The other side's signalling can drop during a network change while the connection itself survives, so
+  // only a connection that never came up is abandoned here.
+  function peerAbsent(id) {
+    delete present[id];
+    var link = links[id];
+    if (link && !link.state.verified) dropLink(link);
+    if (!openConns().length) waitingForOther();
+  }
+  function healthy(link) { var s = link.pc.iceConnectionState; return s === "connected" || s === "completed"; }
+  function rtcConfig() { return iceConfig || { iceServers:[{ urls:"stun:stun.cloudflare.com:3478" }] }; }
+  function offerTo(id) {
+    if (ended || links[id]) return;
+    loadIce().then(function () { if (!ended && present[id] && !links[id]) createLink(id, hex(randomBytes(8)).toLowerCase()); });
+  }
+  // One retry timer, always aimed at whoever is in the room when it fires.
+  function scheduleOffer() {
+    if (hostRetryTimer || ended) return;
+    var delay = Math.min(30000, 1500 * Math.pow(2, hostRetry++));
+    hostRetryTimer = setTimeout(function () {
+      hostRetryTimer = null;
+      var id = currentPeer();
+      if (ended || !id || links[id]) return;
+      if (Object.keys(links).some(function (k) { return settled(links[k]); })) return;
+      offerTo(id);
+    }, delay);
+  }
+  function createLink(id, epoch) {
+    var pc;
+    try { pc = new RTCPeerConnection(rtcConfig()); } catch (_) { failLink("This browser cannot create a direct connection. Try a current version of Safari, Chrome, or Firefox."); return null; }
+    var link = { id:id, epoch:epoch, pc:pc, sendN:0, recvN:0, sendQueue:Promise.resolve(), candidates:[], downSince:0, lastRestart:0, healthTimer:null, closed:false, audio:null, gen:0, offering:false, again:false };
+    links[id] = link;
+    link.ctl = pc.createDataChannel("direct-link", { negotiated:true, id:CTL_ID, ordered:true });
+    if (isHost) link.audio = pc.addTransceiver("audio", { direction:"sendrecv" });
+    pc.onicecandidate = function (e) { if (e.candidate && e.candidate.candidate) sendSignal(link, { c:e.candidate.toJSON() }); };
+    pc.onnegotiationneeded = function () { if (isHost) makeOffer(link, false); };
+    pc.ontrack = function (e) { if (e.track.kind === "audio" && !link.closed) { el.callAudio.srcObject = new MediaStream([e.track]); if (!call || !call.live) el.callAudio.muted = true; } };
+    pc.oniceconnectionstatechange = function () { watchHealth(link); };
+    link.conn = makeConn(link);
+    link.state = attach(link.conn); link.state.link = link;
+    return link;
+  }
+  // The rest of the page talks to a small connection object: open, send, close and three events.
+  function makeConn(link) {
+    var handlers = { open:[], data:[], close:[], error:[] }, dc = link.ctl;
+    function emit(ev, arg) { handlers[ev].slice().forEach(function (f) { f(arg); }); }
+    var conn = { open:false, peerConnection:link.pc, dataChannel:dc,
+      on:function (ev, fn) { if (handlers[ev]) handlers[ev].push(fn); },
+      send:function (packet) { dc.send(JSON.stringify(packet)); },
+      close:function () { teardown(link); } };
+    dc.onopen = function () { conn.open = true; emit("open"); };
+    dc.onmessage = function (e) {
+      if (typeof e.data !== "string" || e.data.length > 2 * MAX_PACKET_BYTES) return;
+      var p; try { p = JSON.parse(e.data); } catch (_) { return; }
+      emit("data", p);
+    };
+    dc.onclose = function () { conn.open = false; if (!link.closed) emit("close"); };
+    return conn;
+  }
+  function teardown(link) {
+    if (link.closed) return;
+    link.closed = true; clearTimeout(link.healthTimer);
+    if (links[link.id] === link) delete links[link.id];
+    if (!isHost) { retired.push(link.id + link.epoch); if (retired.length > 32) retired.shift(); }
+    try { link.ctl.close(); } catch (_) {}
+    try { link.pc.close(); } catch (_) {}
+    if (isHost && !ended && currentPeer()) scheduleOffer();
+  }
+  function dropLink(link) { if (link.state && !link.state.closed) closeState(link.state, "", true); else teardown(link); }
+  // Each offer has a generation, echoed in its answer, so an answer to an offer that was since replaced is
+  // ignored. The first offer of a pairing is marked; only that one can make a guest start a new connection.
+  function makeOffer(link, iceRestart) {
+    if (link.closed) return;
+    if (link.offering) { link.again = true; return; }
+    link.offering = true;
+    var gen = ++link.gen, initial = !link.pc.remoteDescription;
+    link.pc.createOffer(iceRestart ? { iceRestart:true } : undefined)
+      .then(function (o) { if (!link.closed && gen === link.gen) return link.pc.setLocalDescription(o); })
+      .then(function () { if (!link.closed && gen === link.gen && link.pc.localDescription) sendSignal(link, { d:{ type:"offer", sdp:link.pc.localDescription.sdp }, g:gen, i:initial ? 1 : 0 }); })
+      .catch(noop).finally(function () {
+        link.offering = false;
+        if (link.again && !link.closed) { link.again = false; makeOffer(link, false); }
+      });
+  }
+  function sendSignal(link, payload) {
+    return link.sendQueue = link.sendQueue.then(function () {
+      if (link.closed || !sig || !sigUp) return;
+      var ws = sig;
+      return seal(JSON.stringify(payload), "sig", mySession + link.id + link.epoch, ++link.sendN).then(function (p) {
+        if (ws.readyState === 1) ws.send(JSON.stringify({ t:"signal", to:link.id, data:JSON.stringify(p) }));
+      });
+    }).catch(noop);
+  }
+  // A sealed setup message is addressed to this page session and bound to the sender's role, the pairing
+  // epoch and a counter, so one recorded from another session, another pairing or the other direction fails.
+  function onSealedSignal(from, data) {
+    var p; try { p = JSON.parse(data); } catch (_) { return; }
+    if (!p || p.v !== 3 || p.t !== "sig" || typeof p.sid !== "string" || p.sid.length !== 48 || p.sid.slice(0, 16) !== from || p.sid.slice(16, 32) !== mySession || !/^[0-9a-f]{16}$/.test(p.sid.slice(32)) || !Number.isSafeInteger(p.n) || p.n < 1 || !validB64(p.iv) || !validB64(p.ct)) return;
+    var epoch = p.sid.slice(32);
+    return crypto.subtle.decrypt({ name:"AES-GCM", iv:fromB64(p.iv), additionalData:aad("sig", p.sid, p.n, theirRole()) }, key, fromB64(p.ct)).then(function (buf) {
+      var s = JSON.parse(asText(new Uint8Array(buf))), link = links[from];
+      if (!s || typeof s !== "object" || ended) return;
+      // The other device ended the link while no connection was open to say so.
+      if (s.e === 1 && (link || present[from])) { remoteEnded(); return; }
+      if (link && link.epoch === epoch) {
+        if (p.n <= link.recvN) return;
+        link.recvN = p.n;
+        return applySignal(link, s);
+      }
+      // Only the host starts a pairing. A guest follows the first offer of a new one, unless it has already closed
+      // that pairing or holds a working connection; a later offer for a pairing it no longer has is answered with
+      // "gone", so the host starts a fresh one at once.
+      if (isHost || !s.d || s.d.type !== "offer") return;
+      var stale = retired.indexOf(from + epoch) >= 0;
+      if (s.i !== 1 || stale) { if (!stale || s.i !== 1) sendSignal({ id:from, epoch:epoch, sendN:Date.now() * 1000, sendQueue:Promise.resolve(), closed:false }, { g:1 }); return; }
+      if (Object.keys(links).some(function (k) { return settled(links[k]); })) return;
+      Object.keys(links).forEach(function (k) { dropLink(links[k]); });
+      present[from] = true;
+      return loadIce().then(function () {
+        if (ended || links[from]) return;
+        var fresh = createLink(from, epoch); if (!fresh) return;
+        fresh.recvN = p.n;
+        return applySignal(fresh, s);
+      });
+    }).catch(noop);
+  }
+  function applySignal(link, s) {
+    var pc = link.pc;
+    if (link.closed) return;
+    if (s.d && typeof s.d.sdp === "string" && s.d.sdp.length < 60000) {
+      if (s.d.type === "offer" && !isHost) {
+        var gen = s.g;
+        return pc.setRemoteDescription({ type:"offer", sdp:tuneOpus(s.d.sdp) }).then(function () {
+          flushCandidates(link);
+          if (!link.audio) {
+            link.audio = pc.getTransceivers().filter(function (t) { return t.receiver && t.receiver.track && t.receiver.track.kind === "audio"; })[0] || null;
+            if (link.audio) link.audio.direction = "sendrecv";
+          }
+          return pc.createAnswer();
+        }).then(function (a) { return pc.setLocalDescription(a); }).then(function () {
+          sendSignal(link, { d:{ type:"answer", sdp:pc.localDescription.sdp }, g:gen });
+        });
+      }
+      if (s.d.type === "answer" && isHost && pc.signalingState === "have-local-offer" && s.g === link.gen) {
+        return pc.setRemoteDescription({ type:"answer", sdp:tuneOpus(s.d.sdp) }).then(function () { flushCandidates(link); });
+      }
+      return;
+    }
+    if (s.c && typeof s.c === "object" && typeof s.c.candidate === "string") {
+      if (!pc.remoteDescription) { if (link.candidates.length < 100) link.candidates.push(s.c); return; }
+      return pc.addIceCandidate(s.c).catch(noop);
+    }
+    if (s.r === 1 && isHost) restartLink(link);
+    if (s.g === 1 && isHost && !s.d) goneLink(link);
+  }
+  function goneLink(link) { if (!link.closed && !healthy(link)) closeState(link.state, "", true); }
+  function flushCandidates(link) { link.candidates.splice(0).forEach(function (c) { link.pc.addIceCandidate(c).catch(noop); }); }
+  // Recovery after a network change: the host restarts ICE on the same connection, so data channels, any
+  // transfer in progress and a call carry on once a new path is found. The guest asks the host to do it.
+  function watchHealth(link) {
+    if (link.closed) return;
+    if (healthy(link)) { link.downSince = 0; clearTimeout(link.healthTimer); link.healthTimer = null; refreshComposer(); return; }
+    var s = link.pc.iceConnectionState;
+    if (s !== "disconnected" && s !== "failed") return;
+    if (!link.downSince) link.downSince = Date.now();
+    if (Date.now() - sigRx > 20000) kickSignal();
+    refreshComposer();
+    if (!link.healthTimer) link.healthTimer = setTimeout(function () { recover(link); }, s === "failed" ? 0 : 2500);
+  }
+  function recover(link) {
+    link.healthTimer = null;
+    if (link.closed || healthy(link) || !link.downSince) return;
+    if (Date.now() - link.downSince > 60000) { closeState(link.state, "The connection was lost."); return; }
+    if (isHost) restartLink(link); else askRestart(link);
+    link.healthTimer = setTimeout(function () { recover(link); }, 8000);
+  }
+  function restartLink(link) {
+    if (link.closed || Date.now() - link.lastRestart < 4000) return;
+    if (!link.pc.remoteDescription) return;   // the first offer is still out; rolling it back would only race it
+    link.lastRestart = Date.now();
+    loadIce().then(function () {
+      if (link.closed) return;
+      try { link.pc.setConfiguration(rtcConfig()); } catch (_) {}
+      var undo = link.pc.signalingState === "have-local-offer" ? link.pc.setLocalDescription({ type:"rollback" }) : Promise.resolve();
+      return undo.then(function () { if (link.closed) return; if (link.pc.restartIce) link.pc.restartIce(); else makeOffer(link, true); });
+    }).catch(noop);
+  }
+  function askRestart(link) {
+    if (link.closed || Date.now() - link.lastRestart < 4000) return;
+    link.lastRestart = Date.now();
+    sendSignal(link, { r:1 });
   }
   function drawQR(text) {
     try { if (!window.QRCode) throw new Error("no QR"); if (!qr) qr=new QRCode(el.qr, {text:text,width:352,height:352,colorDark:"#111111",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M}); else { qr.clear(); qr.makeCode(text); } }
     catch (_) { el.qr.parentElement.hidden=true; warn("The QR is unavailable. Use Copy link to open the private link on your other device."); }
   }
-  function watchPeer(p) {
-    el.endLink.hidden=false; el.endLink.textContent=isHost ? "End this link" : "Leave this link";
-    var timer=setTimeout(function () { if (!p.open && !ended && peer===p) { p.destroy(); onPeerError({type:"timeout"}); } }, 12000);
-    p.on("open", function () { clearTimeout(timer); });
-    p.on("error", function () { clearTimeout(timer); });
-    p.on("close", function () { clearTimeout(timer); });
-  }
   // Relay credentials let a phone on mobile data or guest Wi-Fi reach the other device when no direct path
-  // exists. If the relay endpoint is unreachable the page carries on without it, so same-network pairing
-  // still works.
-  var iceConfig = null;
+  // exists. They last six hours, so they are fetched again before any new connection or restart once older
+  // than four. If the endpoint is unreachable the page carries on with STUN only, which still pairs devices on
+  // the same network and most home networks.
+  var iceConfig = null, iceAt = 0, iceLoading = null, iceFailAt = 0;
   function loadIce() {
-    if (iceConfig) return Promise.resolve();
-    var ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, 4000);
-    return fetch(ICE_URL, { signal:ctl.signal, credentials:"omit", cache:"no-store" })
-      .then(function (r) { if (!r.ok) throw new Error("relay"); return r.json(); })
-      .then(function (j) { if (j && Array.isArray(j.iceServers) && j.iceServers.length) iceConfig = { iceServers:j.iceServers }; })
-      .catch(function () {})
-      .finally(function () { clearTimeout(timer); });
+    if (iceConfig && Date.now() - iceAt < 4 * 3600 * 1000) return Promise.resolve();
+    if (Date.now() - iceFailAt < 60000) return Promise.resolve();
+    if (iceLoading) return iceLoading;
+    function attempt(n) {
+      var ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, 5000);
+      return fetch(ICE_URL, { signal:ctl.signal, credentials:"omit", cache:"no-store" })
+        .then(function (r) { if (!r.ok) throw new Error("relay"); return r.json(); })
+        .then(function (j) { if (!j || !Array.isArray(j.iceServers) || !j.iceServers.length) throw new Error("relay"); iceConfig = { iceServers:j.iceServers }; iceAt = Date.now(); })
+        .catch(function () { if (n < 2) return new Promise(function (r) { setTimeout(r, 1000 * (n + 1)); }).then(function () { return attempt(n + 1); }); iceFailAt = Date.now(); })
+        .finally(function () { clearTimeout(timer); });
+    }
+    iceLoading = attempt(0).finally(function () { iceLoading = null; });
+    return iceLoading;
   }
-  function newPeer(id) { var opts = { debug:0 }, p; if (iceConfig) opts.config = iceConfig; p = new Peer(id, opts); p.on("call", onIncomingCall); return p; }
+  // The link survives a reload of this tab: its secret is kept for this tab only, and dropped on End or New link.
+  var STORE = "direct-link";
+  function remember(secret) { try { sessionStorage.setItem(STORE, JSON.stringify({ s:secret, h:isHost })); } catch (_) {} }
+  function forget() { try { sessionStorage.removeItem(STORE); } catch (_) {} }
+  function recall() { try { var v = JSON.parse(sessionStorage.getItem(STORE) || "null"); return v && validSecret(v.s) ? v : null; } catch (_) { return null; } }
+  function stopEverything() {
+    ended = true; clearTimeout(hostRetryTimer); hostRetryTimer = null;
+    if (call) endCall("", false);
+    conns.slice().forEach(function (s) { closeState(s, "", true); });
+    Object.keys(links).forEach(function (k) { teardown(links[k]); });
+    closeSignal();
+  }
+  function takenOver() {
+    stopEverything(); refreshComposer();
+    setState("lost", "Opened elsewhere"); el.endLink.hidden = true;
+    recovery("This link is now open in another tab or on another device. Try again to use it here instead.");
+  }
+  function failLink(message) {
+    stopEverything(); refreshComposer();
+    setState("bad", "Link unavailable"); recovery(message); el.endLink.hidden = true;
+  }
+  function remoteEnded() {
+    if (call) endCall("Call ended.", false, true);
+    stopEverything(); forget(); refreshComposer(); el.endLink.hidden = true;
+    if (qr) qr.clear(); el.url.value = ""; showStep(null); el.pair.hidden = true;
+    setState("lost", "Link ended"); recovery("The other device ended this link. Your messages stay here until you reload."); el.retry.hidden = true;
+  }
   function shareURL(secret) { return location.origin + location.pathname + "#" + secret; }
-  function startHost() {
-    isHost = true; var secret = toB64Url(randomBytes(SECRET_BYTES)); setState("waiting", "Creating private link");
-    Promise.all([deriveLink(secret), loadIce()]).then(function () { el.code.textContent=myCode; el.fpHost.textContent=fingerprint; el.url.value=shareURL(secret); drawQR(el.url.value); showStep("stepQR"); if (["localhost","127.0.0.1","[::1]"].includes(location.hostname)) warn("A phone cannot open a localhost link from your laptop. Host this HTML file on HTTPS for cross-device pairing."); peer=newPeer(PREFIX + myCode); watchPeer(peer); peer.on("open", function () { if (openConns().length) refreshComposer(); else { el.recovery.hidden=true; setState("waiting", "Waiting for device"); } }); peer.on("connection", attach); peer.on("error", onPeerError); peer.on("disconnected", function () { if (!ended && !peer.destroyed) peer.reconnect(); }); }).catch(function () { setState("bad", "Link setup failed"); recovery("Couldn’t create a private link. Try again."); });
-  }
-  function openGuestPeer() {
-    peer=newPeer(PREFIX + "g" + randomCode(9));
-    watchPeer(peer);
-    peer.on("open", connectGuest);
-    peer.on("connection", function (conn) { conn.close(); });
-    peer.on("error", onPeerError);
-    peer.on("disconnected", function () { if (!ended && !peer.destroyed) peer.reconnect(); });
+  function startHost(saved) {
+    isHost = true; var secret = saved || toB64Url(randomBytes(SECRET_BYTES)); setState("waiting", "Creating private link");
+    loadIce();   // in the background: the QR does not wait for relay credentials
+    deriveLink(secret).then(function () {
+      remember(secret);
+      el.code.textContent=myCode; el.fpHost.textContent=fingerprint; el.url.value=shareURL(secret); drawQR(el.url.value); showStep("stepQR");
+      el.endLink.hidden=false; el.endLink.textContent="End this link";
+      if (["localhost","127.0.0.1","[::1]"].includes(location.hostname)) warn("A phone cannot open a localhost link from your laptop. Host this HTML file on HTTPS for cross-device pairing.");
+      setState("waiting", "Waiting for device"); openSignal();
+    }).catch(function () { setState("bad", "Link setup failed"); recovery("Couldn’t create a private link. Try again."); });
   }
   function startGuest(secret) {
     isHost=false; setState("waiting", "Opening private link…");
-    Promise.all([deriveLink(secret), loadIce()]).then(function () { openGuestPeer(); }).catch(function () { el.pair.hidden=true; setState("bad", "Invalid link"); recovery("This private link is incomplete or invalid. Scan the original QR again."); el.retry.hidden=true; });
+    loadIce();
+    deriveLink(secret).then(function () {
+      remember(secret);
+      el.endLink.hidden=false; el.endLink.textContent="Leave this link";
+      setState("waiting", "Connecting…"); openSignal();
+    }).catch(function () { el.pair.hidden=true; setState("bad", "Invalid link"); recovery("This private link is incomplete or invalid. Scan the original QR again."); el.retry.hidden=true; });
   }
+  if (["localhost","127.0.0.1"].includes(location.hostname)) window.__dl = { links:function () { return links; }, signal:function () { return sig; }, restart:function () { Object.keys(links).forEach(function (k) { if (isHost) restartLink(links[k]); else askRestart(links[k]); }); }, dropSignal:function () { if (sig) sig.close(); } };
   // Every post-handshake packet goes through one queue per connection, so sequence
   // numbers leave in order even when text and file chunks are sealed concurrently.
   function transmit(state, kind, plain) {
@@ -693,20 +990,15 @@
     });
   }
   if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) el.scan.hidden = false;
-  // Audio calls. The media connection is negotiated through the PeerJS server, which this page does not
-  // trust, so its encryption could in principle be terminated by a relay in the middle. Each side therefore
-  // sends the DTLS fingerprints it sees over the already authenticated data channel; until both views agree
-  // the microphone sends silence and incoming audio stays muted, and a mismatch hangs up.
+  // Audio calls. Every connection carries an audio transceiver from the start, negotiated inside sealed
+  // descriptions, so its DTLS-SRTP keys are already tied to this link and a call needs no new negotiation:
+  // ringing, accepting and hanging up are messages on the encrypted channel, and the microphone track is
+  // attached to the existing sender only once both sides have agreed to talk.
   var call = null;
-  function sdpFingerprints(sdp) {
-    var out = [];
-    (sdp || "").replace(/a=fingerprint:(\S+) (\S+)/g, function (_, alg, fp) { out.push(alg.toLowerCase() + " " + fp.toUpperCase()); return ""; });
-    return out.sort().filter(function (v, i, a) { return a.indexOf(v) === i; }).join(",");
-  }
   // High-quality Opus: fullband at 128 kbps, enough headroom for an instrument's harmonics and sustain, not just
   // voice. Mono, because phone microphones are mono; in-band error correction on; silence suppression off so note
-  // and word onsets are never clipped. Each side writes these into its own description,
-  // which is what tells the other side's encoder how to send to it.
+  // and word onsets are never clipped. These are written into the description received from the other side,
+  // which is what sets this side's encoder; changing a received description is allowed, unlike a local one.
   var OPUS_PARAMS = { maxaveragebitrate:"128000", maxplaybackrate:"48000", "sprop-maxcapturerate":"48000", stereo:"0", "sprop-stereo":"0", useinbandfec:"1", usedtx:"0", cbr:"0" };
   function tuneOpus(sdp) {
     var rtpmap = sdp.match(/a=rtpmap:(\d+) opus\/48000[^\r\n]*/i); if (!rtpmap) return sdp;
@@ -718,14 +1010,13 @@
   }
   function sendCallControl(msg) { var live = openConns(); return live.length === 1 ? transmit(live[0], "ctl", JSON.stringify(msg)) : Promise.reject(new Error("no link")); }
   function stopStream(stream) { if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); }
+  function callLink() { var live = openConns(); return live.length === 1 && live[0].link && !live[0].link.closed ? live[0].link : null; }
+  function audioSender(link) { return link && !link.closed && link.audio ? link.audio.sender : null; }
   // Speech processing suits voice but damages music: noise suppression treats sustained notes as noise and
   // automatic gain flattens dynamics. Music mode turns all of it off for this end only.
   function micStream(music) {
     var audio = music ? { echoCancellation:false, noiseSuppression:false, autoGainControl:false, channelCount:1 } : { echoCancellation:true, noiseSuppression:true, autoGainControl:true };
-    return navigator.mediaDevices.getUserMedia({ audio:audio, video:false }).then(function (s) {
-      s.getAudioTracks().forEach(function (t) { t.enabled = false; });   // silent until the call is verified
-      return s;
-    });
+    return navigator.mediaDevices.getUserMedia({ audio:audio, video:false });
   }
   function micError(err) { return err && (err.name === "NotAllowedError" || err.name === "SecurityError") ? "Microphone access was blocked. Allow it for this site and try again." : "The microphone couldn’t start on this device."; }
   function setCallUI(mode, text) {
@@ -735,94 +1026,102 @@
     refreshComposer();
   }
   function tickCall() {
-    if (!call || !call.verified) return;
+    if (!call || !call.live) return;
     var t = Math.floor((Date.now() - call.started) / 1000), mm = Math.floor(t / 60), ss = ("0" + t % 60).slice(-2);
     el.callText.textContent = "On call · " + mm + ":" + ss + (call.muted ? " · muted" : "");
   }
-  function bindMedia(media) {
-    call.media = media; call.id = media.connectionId;
-    media.on("stream", function (remote) {
-      if (!call || call.media !== media) return;
-      call.connected = true; clearTimeout(call.noAnswer);
-      el.callAudio.muted = true; el.callAudio.srcObject = remote; el.callAudio.play().catch(function () {});
-      setCallUI("securing", "Securing call…"); checkFingerprints(media);
-    });
-    media.on("close", function () { if (call && call.media === media) endCall("Call ended.", false, true); });
-    media.on("error", function () { if (call && call.media === media) endCall("The call dropped.", true); });
-  }
-  function checkFingerprints(media) {
-    if (!call || call.media !== media || call.sentFp) return;
-    var pc = media.peerConnection;
-    if (!pc || !pc.localDescription || !pc.remoteDescription) { setTimeout(function () { checkFingerprints(media); }, 200); return; }
-    call.localFp = sdpFingerprints(pc.localDescription.sdp); call.remoteFp = sdpFingerprints(pc.remoteDescription.sdp);
-    if (!call.localFp || !call.remoteFp) { endCall("This call could not be secured.", true); return; }
-    call.sentFp = true;
-    sendCallControl({ t:"fp", id:call.id, mine:call.localFp, yours:call.remoteFp }).then(verifyCall, function () { endCall("This call could not be secured.", true); });
-  }
-  function verifyCall() {
-    if (!call || call.verified || !call.sentFp || !call.theirs) return;
-    if (call.theirs.mine !== call.remoteFp || call.theirs.yours !== call.localFp) { endCall("Call ended: its encryption keys didn’t match this link, so someone may be interfering.", true); return; }
-    call.verified = true; call.started = Date.now(); el.callMute.textContent = "Mute"; el.callMute.setAttribute("aria-pressed", "false"); el.callMusic.setAttribute("aria-pressed", "false");
-    call.stream.getAudioTracks().forEach(function (t) { t.enabled = !call.muted; });
-    el.callAudio.muted = false; el.callAudio.play().catch(function () {});
-    setCallUI("live", ""); tickCall(); call.timer = setInterval(tickCall, 1000);
+  // Playback is started inside the tap that places or accepts a call, which is what lets it play sound later.
+  function startPlayback() { el.callAudio.muted = false; el.callAudio.play().catch(noop); }
+  function limitBitrate(sender) {
+    try {
+      var p = sender.getParameters();
+      if (!p.encodings || !p.encodings.length) return;
+      p.encodings[0].maxBitrate = 128000;
+      sender.setParameters(p).catch(noop);
+    } catch (_) {}
   }
   function startCall() {
-    var live = openConns(); if (live.length !== 1 || call || !peer) return;
-    var remote = live[0].conn.peer;
-    call = { outgoing:true }; setCallUI("outgoing", "Calling…");
-    micStream().then(function (stream) {
-      if (!call) { stopStream(stream); return; }
-      call.stream = stream; bindMedia(peer.call(remote, stream, { sdpTransform:tuneOpus }));
-      call.noAnswer = setTimeout(function () { if (call && !call.connected) endCall("No answer.", false); }, 45000);
-    }).catch(function (err) { endCall(micError(err), true, true); });
-  }
-  function onIncomingCall(media) {
-    var live = openConns();
-    // Only the device already verified on this link may ring; anything else that reaches the server is refused.
-    if (live.length !== 1 || media.peer !== live[0].conn.peer || call) { media.close(); return; }
-    call = { outgoing:false }; bindMedia(media); setCallUI("incoming", "Incoming audio call");
+    var link = callLink(); if (!link || call || !audioSender(link)) return;
+    var c = call = { outgoing:true, id:randomId(), link:link }; setCallUI("outgoing", "Calling…"); startPlayback();
+    micStream(false).then(function (stream) {
+      if (call !== c) { stopStream(stream); return; }
+      c.stream = stream;
+      return sendCallControl({ t:"ring", id:c.id }).then(function () {
+        if (call === c) c.noAnswer = setTimeout(function () { if (call === c && !c.live) endCall("No answer.", false); }, 45000);
+      }, function () { endCall("The call couldn’t start.", true, true); });
+    }).catch(function (err) { if (call === c) endCall(micError(err), true, true); });
   }
   function acceptCall() {
-    if (!call || call.outgoing || call.stream) return;
-    var media = call.media; setCallUI("securing", "Connecting…");
-    micStream().then(function (stream) {
-      if (!call || call.media !== media) { stopStream(stream); return; }
-      call.stream = stream; media.answer(stream, { sdpTransform:tuneOpus });
-    }).catch(function (err) { if (call) sendCallControl({ t:"decline", id:call.id }).catch(function () {}); endCall(micError(err), true, true); });
+    if (!call || call.outgoing || call.stream || call.accepting) return;
+    var c = call; c.accepting = true; setCallUI("securing", "Connecting…"); startPlayback();
+    micStream(false).then(function (stream) {
+      if (call !== c) { stopStream(stream); return; }
+      c.stream = stream;
+      return sendCallControl({ t:"accept", id:c.id }).then(goLive);
+    }).catch(function (err) { if (call === c) { sendCallControl({ t:"decline", id:c.id }).catch(noop); endCall(micError(err), true, true); } });
+  }
+  function goLive() {
+    var c = call, sender = c && audioSender(c.link);
+    if (!c || c.live) return;
+    if (!sender || !c.stream) { endCall("The call couldn’t start.", true); return; }
+    clearTimeout(c.noAnswer);
+    var track = c.stream.getAudioTracks()[0];
+    sender.replaceTrack(track).then(function () {
+      if (call !== c) return;
+      limitBitrate(sender);
+      c.live = true; c.started = Date.now(); el.callMute.textContent = "Mute"; el.callMute.setAttribute("aria-pressed", "false"); el.callMusic.setAttribute("aria-pressed", "false");
+      el.callAudio.muted = false; el.callAudio.play().catch(noop);
+      setCallUI("live", ""); tickCall(); c.timer = setInterval(tickCall, 1000);
+    }).catch(function () { endCall("The call couldn’t start.", true); });
   }
   function endCall(message, bad, remoteInitiated) {
     if (!call) return;
     var c = call; call = null;
     clearTimeout(c.noAnswer); clearInterval(c.timer);
-    if (!remoteInitiated && c.id) sendCallControl({ t:"hangup", id:c.id }).catch(function () {});
-    try { if (c.media) c.media.close(); } catch (_) {}
-    stopStream(c.stream); el.callAudio.srcObject = null;
+    if (!remoteInitiated && c.id) sendCallControl({ t:"hangup", id:c.id }).catch(noop);
+    var sender = audioSender(c.link); if (sender) sender.replaceTrack(null).catch(noop);
+    stopStream(c.stream); el.callAudio.muted = true;
     setCallUI(null);
     if (message) note(message, bad);
   }
   function onCallControl(msg) {
     if (!msg || typeof msg.t !== "string") throw new Error("bad control");
+    if (msg.t === "end") { if (!isHost) remoteEnded(); return; }
+    if (typeof msg.id !== "string" || !msg.id || msg.id.length > 64) throw new Error("bad control");
+    if (msg.t === "ring") {
+      if (call && call.id === msg.id) return;
+      // Both sides pressed Call at once: the host's call goes ahead and the guest's quietly gives way.
+      if (call && call.outgoing && !call.live) {
+        if (isHost) return;
+        var mine = call; call = null; clearTimeout(mine.noAnswer); stopStream(mine.stream); setCallUI(null);
+      }
+      if (call) { sendCallControl({ t:"busy", id:msg.id }).catch(noop); return; }
+      var link = callLink(); if (!link || !audioSender(link)) { sendCallControl({ t:"decline", id:msg.id }).catch(noop); return; }
+      call = { outgoing:false, id:msg.id, link:link }; setCallUI("incoming", "Incoming audio call");
+      return;
+    }
     if (!call || msg.id !== call.id) return;
-    if (msg.t === "fp") { if (typeof msg.mine !== "string" || typeof msg.yours !== "string") throw new Error("bad control"); call.theirs = msg; verifyCall(); }
+    if (msg.t === "accept") { if (call.outgoing && !call.live) goLive(); }
     else if (msg.t === "hangup") endCall("Call ended.", false, true);
     else if (msg.t === "decline") endCall("Call declined.", false, true);
+    else if (msg.t === "busy") endCall("The other device is already on a call.", false, true);
   }
   el.callBtn.addEventListener("click", startCall);
   el.callAccept.addEventListener("click", acceptCall);
   el.callEnd.addEventListener("click", function () {
-    if (call && !call.outgoing && !call.stream) { sendCallControl({ t:"decline", id:call.id }).catch(function () {}); endCall("", false, true); }
+    if (call && !call.outgoing && !call.live && !call.accepting) { sendCallControl({ t:"decline", id:call.id }).catch(noop); endCall("", false, true); }
     else endCall("Call ended.", false);
   });
   el.callMusic.addEventListener("click", function () {
-    if (!call || !call.verified || call.switching) return;
-    var c = call, music = !c.music, pc = c.media.peerConnection; c.switching = true;
+    if (!call || !call.live || call.switching) return;
+    var c = call, music = !c.music, sender = audioSender(c.link); c.switching = true;
     micStream(music).then(function (fresh) {
-      if (call !== c) { stopStream(fresh); return; }
-      var track = fresh.getAudioTracks()[0], sender = pc && pc.getSenders().filter(function (x) { return !x.track || x.track.kind === "audio"; })[0];
-      if (!sender) { stopStream(fresh); throw new Error("no sender"); }
+      if (call !== c || !sender) { stopStream(fresh); return; }
+      var track = fresh.getAudioTracks()[0];
       track.enabled = !c.muted;
       return sender.replaceTrack(track).then(function () {
+        if (call !== c) { stopStream(fresh); return; }
+        track.enabled = !c.muted;
         stopStream(c.stream); c.stream = fresh; c.music = music;
         el.callMusic.setAttribute("aria-pressed", String(music));
         note(music ? "Music mode on: noise suppression, echo cancellation and auto-volume are off on this end. Use headphones so the other side doesn’t feed back." : "Music mode off.");
@@ -830,7 +1129,7 @@
     }).catch(function (err) { note(micError(err), true); }).finally(function () { c.switching = false; });
   });
   el.callMute.addEventListener("click", function () {
-    if (!call || !call.verified) return;
+    if (!call || !call.live) return;
     call.muted = !call.muted; call.stream.getAudioTracks().forEach(function (t) { t.enabled = !call.muted; });
     el.callMute.textContent = call.muted ? "Unmute" : "Mute"; el.callMute.setAttribute("aria-pressed", String(call.muted)); tickCall();
   });
@@ -841,27 +1140,35 @@
     try { await navigator.clipboard.writeText(el.url.value); el.copyStatus.textContent="Link copied."; }
     catch (_) { el.url.className="urlbox"; el.url.focus(); el.url.select(); el.copyStatus.textContent="Select and copy this link."; }
   });
-  el.retry.addEventListener("click", function () { clearTimeout(retryTimer); retryTimer=null; retries=0; if (isHost) location.reload(); else if (key) connectGuest(); });
-  el.newLink.addEventListener("click", function () { history.replaceState(null, "", location.pathname+location.search); location.reload(); });
+  el.retry.addEventListener("click", function () {
+    if (!key) { location.reload(); return; }
+    ended=false; el.recovery.hidden=true; el.endLink.hidden=false; sigRetry=0;
+    if (!sig) { clearTimeout(sigTimer); sigTimer=null; openSignal(); }
+    Object.keys(links).forEach(function (k) { if (isHost) restartLink(links[k]); else askRestart(links[k]); });
+  });
+  el.newLink.addEventListener("click", function () { forget(); history.replaceState(null, "", location.pathname+location.search); location.reload(); });
   el.endLink.addEventListener("click", function () {
-    ended=true; clearTimeout(retryTimer); retryTimer=null;
-    conns.slice().forEach(function (s) { closeState(s, "", true); });
-    if (peer && !peer.destroyed) peer.destroy(); key=null;
+    // The other device is told first, sealed with the key, which is dropped only once everything is closed.
+    var live = isHost ? openConns() : [], bye = live.length === 1 ? transmit(live[0], "ctl", JSON.stringify({ t:"end" })).catch(noop) : Promise.resolve();
+    var peerId = isHost ? currentPeer() : null, viaRoom = peerId ? sendSignal(links[peerId] || { id:peerId, epoch:hex(randomBytes(8)).toLowerCase(), sendN:Date.now() * 1000, sendQueue:Promise.resolve(), closed:false }, { e:1 }) : Promise.resolve();
+    endCall("", false); forget(); ended=true; clearTimeout(hostRetryTimer); hostRetryTimer=null;
+    Object.keys(links).forEach(function (k) { var l = links[k]; if (!(l.state && l.state.verified)) teardown(l); });
+    Promise.all([bye, viaRoom]).then(function () { return new Promise(function (r) { setTimeout(r, 300); }); }).then(function () { stopEverything(); key=null; refreshComposer(); });
     if (qr) qr.clear(); el.qr.removeAttribute("title"); el.url.value="";
     showStep(null); el.pair.hidden=true; warn("");
-    setState("lost", isHost ? "Link ended" : "You left the link"); recovery(isHost ? "This link has ended. Your messages stay here until you reload or create a new link." : "You left the link. The original device can still accept another connection. Your messages stay here until you reload."); el.retry.hidden=true; refreshComposer();
+    setState("lost", isHost ? "Link ended" : "You left the link"); recovery(isHost ? "This link has ended. Your messages stay here until you reload or create a new link." : "You left the link. Your messages stay here until you reload."); el.retry.hidden=true; refreshComposer();
   });
   window.addEventListener("hashchange", function () { if (location.hash) location.reload(); });
   function boot() {
     if (!window.isSecureContext || !window.crypto || !crypto.subtle || !["https:","http:"].includes(location.protocol)) { warn("Open this page over HTTPS. Localhost works only for development."); setState("bad", "no secure context"); return; }
     var hash=location.hash.replace(/^#/, "");
     try { hash=decodeURIComponent(hash); } catch (_) { setState("bad", "Invalid link"); recovery("This link is damaged. Scan the original QR again, or create a new link."); el.retry.hidden=true; return; }
-    if (!hash) { refreshComposer(); startHost(); return; }
+    if (!hash) { var saved = recall(); refreshComposer(); if (saved && !saved.h) { showStep("stepAsk"); startGuest(saved.s); } else startHost(saved ? saved.s : null); return; }
     if (!validSecret(hash)) { setState("bad", "Invalid link"); recovery("This link is incomplete. Scan the original QR again, or create a new link."); el.retry.hidden=true; return; }
     history.replaceState(null, "", location.pathname + location.search);
     showStep("stepAsk"); startGuest(hash);
   }
-  if (!window.Peer) { setState("lost", "Offline"); recovery("The connection library couldn’t load. Check your network, then try again."); return; }
+  if (!window.RTCPeerConnection || !window.WebSocket) { setState("bad", "Unsupported browser"); recovery("This browser cannot create a direct connection. Try a current version of Safari, Chrome, or Firefox."); el.retry.hidden = true; return; }
   boot();
 })();
   </script>
