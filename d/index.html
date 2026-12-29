@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self'; child-src 'self'; frame-src 'none'; script-src 'sha256-xGiidOKk9zA+RDXzZJLe3rilJVpmtZQzxlQV7QPPiuw=' https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js; connect-src https://turn.4st.space wss://signal.4st.space; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self'; child-src 'self'; frame-src 'none'; script-src 'sha256-82vqxA/erRjG00TesYOMEJnCoG0AsyIidtqP1Kz+g28=' https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js; connect-src https://turn.4est.cc wss://signal.4est.cc; base-uri 'none'; form-action 'none'">
   <title>Direct link</title>
   <style>
     :root { color-scheme:light dark; --bg:#f5f5f3; --surface:#fff; --text:#141518; --muted:#6c7178; --line:rgba(0,0,0,.08); --accent:#2563eb; --them:#e9e9e6; --good:#16a34a; --wait:#d97706; --bad:#dc2626; --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace }
@@ -142,7 +142,7 @@
 (function () {
   "use strict";
 
-  var SIGNAL_URL = "wss://signal.4st.space/room/";
+  var SIGNAL_URL = "wss://signal.4est.cc/room/";
   var CTL_ID = 0;                          // negotiated stream id of the encrypted message channel
   var ALPHA = "abcdefghjkmnpqrstuvwxyz23456789"; // 31 symbols; unbiased sampling below.
   var SECRET_BYTES = 16;                   // 128 bits; 22 base64url characters in the link
@@ -161,7 +161,7 @@
   var ACK_EVERY = 32;
   var BULK_HIGH = 8 * 1024 * 1024, BULK_LOW = 2 * 1024 * 1024;
   var THUMB_MAX = 25 * 1024 * 1024;
-  var ICE_URL = "https://turn.4st.space/ice";
+  var ICE_URL = "https://turn.4est.cc/ice";
   var JSQR_URL = "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js";   // byte-identical to the npm 1.4.0 tarball
   var JSQR_SRI = "sha384-b5Ya4Bq3qCyz39m2ISh+4DxjAIljdeFwK/BsXLuj9gugaNwAcj/ia15fxNZL9Nlx";
   var HELLO = PROTOCOL + "/hello";
@@ -324,7 +324,7 @@
   }
   // ---- signalling and the connection ----
   // The page owns one RTCPeerConnection per pairing. Setup messages travel through this link's room on
-  // signal.4st.space, sealed with the link key and addressed to one page session, so the service relays
+  // signal.4est.cc, sealed with the link key and addressed to one page session, so the service relays
   // ciphertext it can neither read nor forge. Each side's DTLS fingerprint sits inside a sealed description,
   // which means nobody in the middle can take over the encrypted transport. The host always makes the offers,
   // so the two sides never negotiate at the same time. Audio rides on the same connection from the start, so a
