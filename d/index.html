@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self'; child-src 'self'; frame-src 'none'; script-src 'sha256-82vqxA/erRjG00TesYOMEJnCoG0AsyIidtqP1Kz+g28=' https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js; connect-src https://turn.4est.cc wss://signal.4est.cc; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self'; child-src 'self'; frame-src 'none'; script-src 'sha256-ggF4TB/dEvRi4Ru711ePq1O27Hax6V1fol+wh1o+awE=' https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js; connect-src https://turn.4est.cc wss://signal.4est.cc; base-uri 'none'; form-action 'none'">
   <title>Direct link</title>
   <style>
     :root { color-scheme:light dark; --bg:#f5f5f3; --surface:#fff; --text:#141518; --muted:#6c7178; --line:rgba(0,0,0,.08); --accent:#2563eb; --them:#e9e9e6; --good:#16a34a; --wait:#d97706; --bad:#dc2626; --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace }
@@ -79,7 +79,8 @@
     /* Before pairing the page is only the QR: everything else waits for a connection. */
     body:not(.paired) .shell { justify-content:center; align-items:center; gap:1rem }
     body:not(.paired) .top { order:2; border:0; padding:0 }
-    body:not(.paired) .title,body:not(.paired) .pair-bar,body:not(.paired) #stepAsk,body:not(.paired) details,body:not(.paired) #endLink,body:not(.paired) .log,body:not(.paired) .composer { display:none!important }
+    body:not(.paired) .title,body:not(.paired) .pair-bar,body:not(.paired) #stepAsk,body:not(.paired) details,body:not(.paired) #endLink,body:not(.paired):not(.kept) .log,body:not(.paired) .composer { display:none!important }
+    body.kept:not(.paired) .log { order:4; flex:0 1 auto; width:100%; max-height:35dvh }
     body:not(.paired) .pair { flex:none; max-height:none; overflow:visible; border:0 }
     body:not(.paired) .pair-body { padding:0 }
     body:not(.paired) .recovery { border:0; order:3 }
@@ -162,6 +163,7 @@
   var BULK_HIGH = 8 * 1024 * 1024, BULK_LOW = 2 * 1024 * 1024;
   var THUMB_MAX = 25 * 1024 * 1024;
   var ICE_URL = "https://turn.4est.cc/ice";
+  var ICE_WAIT = 1500;                     // longest a new connection waits for relay credentials
   var JSQR_URL = "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js";   // byte-identical to the npm 1.4.0 tarball
   var JSQR_SRI = "sha384-b5Ya4Bq3qCyz39m2ISh+4DxjAIljdeFwK/BsXLuj9gugaNwAcj/ia15fxNZL9Nlx";
   var HELLO = PROTOCOL + "/hello";
@@ -257,6 +259,7 @@
     if (call && !openConns().length) endCall("Call ended: the connection was lost.", true, true);
     refreshComposer();
     if (ended || openConns().length) return;
+    if (superseded) { takenOver(); return; }
     if (quiet) { waitingForOther(); return; }
     if (isHost) {
       setState("waiting", "Waiting for device");
@@ -332,10 +335,13 @@
   var sig = null, sigUp = false, sigRetry = 0, sigTimer = null, sigRx = 0, sigIn = Promise.resolve();
   var retired = [];   // pairings this guest has closed, so a recorded offer for one cannot reopen it
   var links = Object.create(null), present = Object.create(null), hostRetry = 0, hostRetryTimer = null;
+  // Set when another tab or device has taken this page's place in the room while its connection still works. The
+  // page then stays out of the room, because rejoining would only push the other one out in turn.
+  var superseded = false;
   function validId(id) { return typeof id === "string" && /^[0-9a-f]{16}$/.test(id); }
   function noop() {}
   function openSignal() {
-    if (ended || sig || !key) return;
+    if (ended || sig || !key || superseded) return;
     clearTimeout(sigTimer); sigTimer = null;
     var ws;
     try { ws = new WebSocket(SIGNAL_URL + myCode); } catch (_) { scheduleSignal(); return; }
@@ -354,14 +360,18 @@
       if (sig !== ws) return;
       sig = null; sigUp = false; present = Object.create(null);
       if (ended) return;
-      if (e.code === 4000) { takenOver(); return; }
+      if (e.code === 4000) {
+        if (!openConns().length) { takenOver(); return; }
+        superseded = true; note("This link was also opened in another tab or on another device. This one stays connected.");
+        return;
+      }
       if (e.code === 4003) { failLink("The signalling service rejected this link. Try again later, or create a new link."); return; }
       if (!openConns().length) setState("waiting", "Reconnecting…");
       scheduleSignal();
     };
   }
   function scheduleSignal() {
-    if (ended || sigTimer || sig) return;
+    if (ended || sigTimer || sig || superseded) return;
     var delay = Math.min(30000, 1000 * Math.pow(2, sigRetry++)) * (0.5 + Math.random() / 2);
     sigTimer = setTimeout(function () { sigTimer = null; openSignal(); }, delay);
   }
@@ -372,7 +382,7 @@
   }
   // Drop the current socket and connect again now, without waiting for the browser to notice it is dead.
   function kickSignal() {
-    if (ended || !key) return;
+    if (ended || !key || superseded) return;
     closeSignal(); sigRetry = 0; openSignal();
   }
   window.addEventListener("online", function () { if (key && !ended) kickSignal(); });
@@ -410,6 +420,12 @@
       else if (!healthy(link)) restartLink(link);
     }
     else if (link && !healthy(link)) askRestart(link);
+    if (busy) setTimeout(function () { tellBusy(id); }, 8000);
+  }
+  // A newcomer is told why nothing happens. The delay lets a page that was only reloaded finish replacing itself.
+  function tellBusy(id) {
+    if (ended || !present[id] || links[id] || !Object.keys(links).some(function (k) { return settled(links[k]); })) return;
+    sendLoose(id, null, { b:1 });
   }
   function settled(link) { return !link.closed && link.state && link.state.verified && healthy(link); }
   function currentPeer() { return Object.keys(present)[0] || null; }
@@ -425,7 +441,7 @@
   function rtcConfig() { return iceConfig || { iceServers:[{ urls:"stun:stun.cloudflare.com:3478" }] }; }
   function offerTo(id) {
     if (ended || links[id]) return;
-    loadIce().then(function () { if (!ended && present[id] && !links[id]) createLink(id, hex(randomBytes(8)).toLowerCase()); });
+    iceSoon().then(function () { if (!ended && present[id] && !links[id]) createLink(id, hex(randomBytes(8)).toLowerCase()); });
   }
   // One retry timer, always aimed at whoever is in the room when it fires.
   function scheduleOffer() {
@@ -442,7 +458,7 @@
   function createLink(id, epoch) {
     var pc;
     try { pc = new RTCPeerConnection(rtcConfig()); } catch (_) { failLink("This browser cannot create a direct connection. Try a current version of Safari, Chrome, or Firefox."); return null; }
-    var link = { id:id, epoch:epoch, pc:pc, sendN:0, recvN:0, sendQueue:Promise.resolve(), candidates:[], downSince:0, lastRestart:0, healthTimer:null, closed:false, audio:null, gen:0, offering:false, again:false };
+    var link = { id:id, epoch:epoch, pc:pc, sendN:0, recvN:0, sendQueue:Promise.resolve(), candidates:[], downSince:0, lastRestart:0, relay:!!iceConfig, wantRelay:false, healthTimer:null, closed:false, audio:null, gen:0, offering:false, again:false };
     links[id] = link;
     link.ctl = pc.createDataChannel("direct-link", { negotiated:true, id:CTL_ID, ordered:true });
     if (isHost) link.audio = pc.addTransceiver("audio", { direction:"sendrecv" });
@@ -505,6 +521,10 @@
       });
     }).catch(noop);
   }
+  // A message that belongs to no open pairing, so closing one cannot stop it.
+  function sendLoose(id, epoch, payload) {
+    return sendSignal({ id:id, epoch:epoch || hex(randomBytes(8)).toLowerCase(), sendN:Date.now() * 1000, sendQueue:Promise.resolve(), closed:false }, payload);
+  }
   // A sealed setup message is addressed to this page session and bound to the sender's role, the pairing
   // epoch and a counter, so one recorded from another session, another pairing or the other direction fails.
   function onSealedSignal(from, data) {
@@ -516,6 +536,7 @@
       if (!s || typeof s !== "object" || ended) return;
       // The other device ended the link while no connection was open to say so.
       if (s.e === 1 && (link || present[from])) { remoteEnded(); return; }
+      if (s.b === 1) { if (present[from] && !openConns().length) setState("waiting", "In use in another tab or device. Close it there to connect here."); return; }
       if (link && link.epoch === epoch) {
         if (p.n <= link.recvN) return;
         link.recvN = p.n;
@@ -526,11 +547,11 @@
       // "gone", so the host starts a fresh one at once.
       if (isHost || !s.d || s.d.type !== "offer") return;
       var stale = retired.indexOf(from + epoch) >= 0;
-      if (s.i !== 1 || stale) { if (!stale || s.i !== 1) sendSignal({ id:from, epoch:epoch, sendN:Date.now() * 1000, sendQueue:Promise.resolve(), closed:false }, { g:1 }); return; }
+      if (s.i !== 1 || stale) { if (!stale || s.i !== 1) sendLoose(from, epoch, { g:1 }); return; }
       if (Object.keys(links).some(function (k) { return settled(links[k]); })) return;
       Object.keys(links).forEach(function (k) { dropLink(links[k]); });
       present[from] = true;
-      return loadIce().then(function () {
+      return iceSoon().then(function () {
         if (ended || links[from]) return;
         var fresh = createLink(from, epoch); if (!fresh) return;
         fresh.recvN = p.n;
@@ -556,7 +577,7 @@
         });
       }
       if (s.d.type === "answer" && isHost && pc.signalingState === "have-local-offer" && s.g === link.gen) {
-        return pc.setRemoteDescription({ type:"answer", sdp:tuneOpus(s.d.sdp) }).then(function () { flushCandidates(link); });
+        return pc.setRemoteDescription({ type:"answer", sdp:tuneOpus(s.d.sdp) }).then(function () { flushCandidates(link); if (link.wantRelay) setTimeout(function () { addRelay(link); }, ICE_WAIT); });
       }
       return;
     }
@@ -584,7 +605,10 @@
   function recover(link) {
     link.healthTimer = null;
     if (link.closed || healthy(link) || !link.downSince) return;
-    if (Date.now() - link.downSince > 60000) { closeState(link.state, "The connection was lost."); return; }
+    // Without a place in the room there is no way to agree on a new path, so only a short dropout is waited out.
+    if (Date.now() - link.downSince > (superseded ? 10000 : 60000)) { closeState(link.state, "The connection was lost."); return; }
+    // The other page has left the room and a different one is waiting: let the newcomer connect.
+    if (currentPeer() && !present[link.id]) { closeState(link.state, "The connection was lost."); return; }
     if (isHost) restartLink(link); else askRestart(link);
     link.healthTimer = setTimeout(function () { recover(link); }, 8000);
   }
@@ -592,7 +616,7 @@
     if (link.closed || Date.now() - link.lastRestart < 4000) return;
     if (!link.pc.remoteDescription) return;   // the first offer is still out; rolling it back would only race it
     link.lastRestart = Date.now();
-    loadIce().then(function () {
+    iceSoon().then(function () {
       if (link.closed) return;
       try { link.pc.setConfiguration(rtcConfig()); } catch (_) {}
       var undo = link.pc.signalingState === "have-local-offer" ? link.pc.setLocalDescription({ type:"rollback" }) : Promise.resolve();
@@ -612,7 +636,7 @@
   // exists. They last six hours, so they are fetched again before any new connection or restart once older
   // than four. If the endpoint is unreachable the page carries on with STUN only, which still pairs devices on
   // the same network and most home networks.
-  var iceConfig = null, iceAt = 0, iceLoading = null, iceFailAt = 0;
+  var iceConfig = null, iceAt = 0, iceLoading = null, iceFailAt = 0, iceBegan = 0;
   function loadIce() {
     if (iceConfig && Date.now() - iceAt < 4 * 3600 * 1000) return Promise.resolve();
     if (Date.now() - iceFailAt < 60000) return Promise.resolve();
@@ -621,12 +645,24 @@
       var ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, 5000);
       return fetch(ICE_URL, { signal:ctl.signal, credentials:"omit", cache:"no-store" })
         .then(function (r) { if (!r.ok) throw new Error("relay"); return r.json(); })
-        .then(function (j) { if (!j || !Array.isArray(j.iceServers) || !j.iceServers.length) throw new Error("relay"); iceConfig = { iceServers:j.iceServers }; iceAt = Date.now(); })
+        .then(function (j) { if (!j || !Array.isArray(j.iceServers) || !j.iceServers.length) throw new Error("relay"); iceConfig = { iceServers:j.iceServers }; iceAt = Date.now(); Object.keys(links).forEach(function (k) { if (!links[k].relay) addRelay(links[k]); }); })
         .catch(function () { if (n < 2) return new Promise(function (r) { setTimeout(r, 1000 * (n + 1)); }).then(function () { return attempt(n + 1); }); iceFailAt = Date.now(); })
         .finally(function () { clearTimeout(timer); });
     }
-    iceLoading = attempt(0).finally(function () { iceLoading = null; });
+    iceBegan = Date.now(); iceLoading = attempt(0).finally(function () { iceLoading = null; });
     return iceLoading;
+  }
+  // A slow or unreachable credential endpoint must not hold up two devices that can reach each other directly.
+  // Shortly after the request began, the connection starts with STUN only; the relay is added later if needed.
+  function iceSoon() { return Promise.race([loadIce(), new Promise(function (r) { setTimeout(r, Math.max(0, iceBegan + ICE_WAIT - Date.now())); })]); }
+  function addRelay(link) {
+    if (link.closed || ended) return;
+    link.relay = true;
+    try { link.pc.setConfiguration(rtcConfig()); } catch (_) {}
+    if (healthy(link)) { link.wantRelay = false; return; }
+    if (!isHost) { askRestart(link); return; }
+    link.wantRelay = !link.pc.remoteDescription;   // the first offer is still out; its answer calls this again
+    if (!link.wantRelay) restartLink(link);
   }
   // The link survives a reload of this tab: its secret is kept for this tab only, and dropped on End or New link.
   var STORE = "direct-link";
@@ -634,7 +670,7 @@
   function forget() { try { sessionStorage.removeItem(STORE); } catch (_) {} }
   function recall() { try { var v = JSON.parse(sessionStorage.getItem(STORE) || "null"); return v && validSecret(v.s) ? v : null; } catch (_) { return null; } }
   function stopEverything() {
-    ended = true; clearTimeout(hostRetryTimer); hostRetryTimer = null;
+    ended = true; superseded = false; clearTimeout(hostRetryTimer); hostRetryTimer = null;
     if (call) endCall("", false);
     conns.slice().forEach(function (s) { closeState(s, "", true); });
     Object.keys(links).forEach(function (k) { teardown(links[k]); });
@@ -726,7 +762,7 @@
         var label=pct + "%" + rate; if (label === shown) return;   // the DOM is touched only when the text changes
         shown=label; fill.style.width=pct + "%"; text(label);
       },
-      done:function (file, type) {
+      done:function (file, type, onSave) {
         finish();
         if (!file) { m.textContent=sizeText + " · sent"; return; }
         if (type !== "application/octet-stream" && file.size <= THUMB_MAX) {
@@ -735,6 +771,7 @@
         }
         // The received file stays where the worker wrote it; the link points at it without copying it into memory.
         var a=document.createElement("a"); a.href=URL.createObjectURL(file.slice(0, file.size, "application/octet-stream")); a.download=name; a.textContent="Save"; a.className="save";
+        if (onSave) a.addEventListener("click", onSave);
         m.textContent=sizeText + " · "; m.appendChild(a);
         if (follow) el.log.scrollTop=el.log.scrollHeight;
       },
@@ -744,9 +781,70 @@
 
   // ---- background worker ----
   var WORKER_URL = "worker.js?v=e26ddb15c2da";
-  var tabId = hex(randomBytes(8)).toLowerCase(), fw = null, fwKey = null, fwJobs = Object.create(null), fwNext = 1;
-  // The lock lives as long as this tab; the worker deletes received files of tabs that no longer hold theirs.
-  if (navigator.locks && navigator.locks.request) navigator.locks.request("direct-link-tab-" + tabId, function () { return new Promise(function () {}); }).catch(function () {});
+  var fw = null, fwKey = null, fwJobs = Object.create(null), fwNext = 1;
+  // Received files belong to this tab. Their names are kept in sessionStorage, which lasts as long as the tab, so
+  // a reload finds them again in the folder the worker wrote them to. The tab holds a lock named after that
+  // folder; the worker deletes folders whose lock nobody holds. A duplicated tab starts with a copy of the same
+  // record, finds the lock taken, and gets a folder of its own.
+  var KEPT = "direct-link-files", kept = recallFiles(), tabId = kept.tab, unsaved = Object.create(null), internalReload = false;
+  var tabReady = claimTab().then(restoreFiles).catch(noop);
+  function newTabId() { return hex(randomBytes(8)).toLowerCase(); }
+  function recallFiles() {
+    try {
+      var v = JSON.parse(sessionStorage.getItem(KEPT) || "null");
+      if (v && validId(v.tab) && Array.isArray(v.files)) return { tab:v.tab, files:v.files.filter(function (f) { return f && /^[0-9a-f]{32}$/.test(f.fid) && typeof f.name === "string" && typeof f.type === "string" && Number.isSafeInteger(f.size); }) };
+    } catch (_) {}
+    return { tab:newTabId(), files:[] };
+  }
+  function keepFiles() { try { sessionStorage.setItem(KEPT, JSON.stringify(kept)); } catch (_) {} }
+  function claimTab() {
+    if (!navigator.locks || !navigator.locks.request) return Promise.resolve();
+    function attempt(n) {
+      return new Promise(function (resolve) {
+        navigator.locks.request("direct-link-tab-" + tabId, { ifAvailable:true }, function (lock) {
+          resolve(!!lock);
+          if (lock) return new Promise(function () {});   // held until the tab goes away
+        }).catch(function () { resolve(true); });
+      }).then(function (got) {
+        if (got) return;
+        // After a reload the previous page can take a moment to let go.
+        if (n < 10) return new Promise(function (r) { setTimeout(r, 150); }).then(function () { return attempt(n + 1); });
+        tabId = newTabId(); kept = { tab:tabId, files:[] };
+        return attempt(0);
+      });
+    }
+    return attempt(0);
+  }
+  function restoreFiles() {
+    keepFiles();
+    if (!navigator.storage || !navigator.storage.getDirectory) return;
+    return navigator.storage.getDirectory().then(function (d) { return d.getDirectoryHandle("direct-link"); }).then(function (d) { return d.getDirectoryHandle(tabId); }).then(function (dir) {
+      return Promise.all(kept.files.map(function (f) {
+        return dir.getFileHandle(f.fid).then(function (h) { return h.getFile(); }).then(function (file) { return file.size === f.size ? { meta:f, file:file } : null; }).catch(function () { return null; });
+      })).then(function (found) {
+        found = found.filter(Boolean); kept.files = found.map(function (x) { return x.meta; }); keepFiles();
+        if (found.length) {
+          document.body.classList.add("kept"); note("Received before this page was reloaded:");
+          found.forEach(function (x) { showReceived(fileCard("them", safeName(x.meta.name), x.meta.size), x.file, x.meta, true); });
+        }
+        // Whatever else is in the folder is a transfer the reload cut off.
+        var known = kept.files.map(function (f) { return f.fid; }), stale = [], it = dir.keys();
+        return (function step() { return it.next().then(function (n) { if (n.done) return Promise.all(stale.map(function (s) { return dir.removeEntry(s).catch(noop); })); if (known.indexOf(n.value) < 0) stale.push(n.value); return step(); }); })();
+      });
+    });
+  }
+  function showReceived(card, file, meta, onDisk) {
+    if (!meta.saved) unsaved[meta.fid] = onDisk ? "disk" : "memory";
+    card.done(file, safeType(meta.type), function () { delete unsaved[meta.fid]; meta.saved = true; keepFiles(); });
+  }
+  // Closing the tab loses files that were not saved and cuts off transfers, so the browser asks first. Reloads the
+  // page makes itself skip the question unless a file exists only in memory.
+  function reloadPage() { internalReload = true; location.reload(); }
+  window.addEventListener("beforeunload", function (e) {
+    var ids = Object.keys(unsaved), moving = conns.some(function (s) { return s.inc || s.out; });
+    if (internalReload ? !ids.some(function (k) { return unsaved[k] === "memory"; }) : !ids.length && !moving) return;
+    internalReload = false; e.preventDefault(); e.returnValue = "";
+  });
   function worker() {
     if (!fw) {
       fw = new Worker(WORKER_URL);
@@ -759,7 +857,7 @@
     return fw;
   }
   // Received files of closed tabs are removed a few seconds after load, off the critical path.
-  setTimeout(function () { try { worker(); } catch (_) {} }, 3000);
+  setTimeout(function () { tabReady.then(function () { worker(); }).catch(noop); }, 3000);
   function newJob(handler) { var id=fwNext++; fwJobs[id]=handler; return id; }
   function dropJob(id) { if (!fwJobs[id]) return; delete fwJobs[id]; if (fw) fw.postMessage({ t:"cancel", job:id }); }
 
@@ -853,12 +951,12 @@
     var inc=state.inc={ fid:meta.fid, tag:meta.fid.slice(0, 16), name:name, type:safeType(meta.type), size:meta.size, chunk:meta.chunk, chunks:meta.chunks, card:card, ready:false, got:0, acked:0, job:0 };
     inc.job=newJob(function (msg) {
       if (state.inc !== inc) return;
-      if (msg.t === "ready") { inc.ready=true; card.status("receiving"); fctl(state, { op:"ready", fid:inc.fid }); }
+      if (msg.t === "ready") { inc.ready=true; inc.disk=msg.storage === "disk"; card.status("receiving"); fctl(state, { op:"ready", fid:inc.fid }); }
       else if (msg.t === "progress") {
         card.progress(msg.written / inc.chunks, Math.min(inc.size, msg.written * inc.chunk));
         if (msg.written - inc.acked >= ACK_EVERY && msg.written < inc.chunks) { inc.acked=msg.written; fctl(state, { op:"ack", fid:inc.fid, n:msg.written }); }
       }
-      else if (msg.t === "done") { fctl(state, { op:"done", fid:inc.fid }); state.inc=null; delete fwJobs[inc.job]; card.done(msg.file, inc.type); holdWake(); }
+      else if (msg.t === "done") { fctl(state, { op:"done", fid:inc.fid }); state.inc=null; delete fwJobs[inc.job]; keepReceived(inc, msg.file); holdWake(); }
       else if (msg.t === "error") {
         var why = msg.why === "not enough storage" ? "not enough storage on this device" : msg.why === "too large for this browser" ? "too large for this browser" : "could not be saved";
         fctl(state, { op:"cancel", fid:inc.fid, why:why }); finishIn(state, "Not received: " + why);
@@ -866,7 +964,14 @@
     });
     card.status("preparing"); card.cancelable(function () { if (state.inc === inc) { fctl(state, { op:"cancel", fid:inc.fid }); finishIn(state, "Cancelled"); } });
     holdWake(); remindAwake(inc.size);
-    worker().postMessage({ t:"recv", job:inc.job, tab:tabId, fid:inc.fid, sid:state.sid, role:theirRole(), size:inc.size, chunk:inc.chunk, chunks:inc.chunks });
+    tabReady.then(function () {
+      if (state.inc === inc) worker().postMessage({ t:"recv", job:inc.job, tab:tabId, fid:inc.fid, sid:state.sid, role:theirRole(), size:inc.size, chunk:inc.chunk, chunks:inc.chunks });
+    });
+  }
+  function keepReceived(inc, file) {
+    var meta = { fid:inc.fid, name:inc.name, type:inc.type, size:inc.size };
+    if (inc.disk) { kept.files.push(meta); keepFiles(); }
+    showReceived(inc.card, file, meta, inc.disk);
   }
   function onFrame(state, data) {
     var inc=state.inc;
@@ -1141,16 +1246,17 @@
     catch (_) { el.url.className="urlbox"; el.url.focus(); el.url.select(); el.copyStatus.textContent="Select and copy this link."; }
   });
   el.retry.addEventListener("click", function () {
-    if (!key) { location.reload(); return; }
+    if (!key) { reloadPage(); return; }
     ended=false; el.recovery.hidden=true; el.endLink.hidden=false; sigRetry=0;
     if (!sig) { clearTimeout(sigTimer); sigTimer=null; openSignal(); }
     Object.keys(links).forEach(function (k) { if (isHost) restartLink(links[k]); else askRestart(links[k]); });
   });
-  el.newLink.addEventListener("click", function () { forget(); history.replaceState(null, "", location.pathname+location.search); location.reload(); });
+  el.newLink.addEventListener("click", function () { forget(); history.replaceState(null, "", location.pathname+location.search); reloadPage(); });
   el.endLink.addEventListener("click", function () {
-    // The other device is told first, sealed with the key, which is dropped only once everything is closed.
+    // The other device is told first, sealed with the key, which is dropped only once everything is closed. The
+    // notice through the room is sent on its own, because a pairing still being set up is closed right below.
     var live = isHost ? openConns() : [], bye = live.length === 1 ? transmit(live[0], "ctl", JSON.stringify({ t:"end" })).catch(noop) : Promise.resolve();
-    var peerId = isHost ? currentPeer() : null, viaRoom = peerId ? sendSignal(links[peerId] || { id:peerId, epoch:hex(randomBytes(8)).toLowerCase(), sendN:Date.now() * 1000, sendQueue:Promise.resolve(), closed:false }, { e:1 }) : Promise.resolve();
+    var peerId = isHost ? currentPeer() : null, viaRoom = peerId ? sendLoose(peerId, null, { e:1 }) : Promise.resolve();
     endCall("", false); forget(); ended=true; clearTimeout(hostRetryTimer); hostRetryTimer=null;
     Object.keys(links).forEach(function (k) { var l = links[k]; if (!(l.state && l.state.verified)) teardown(l); });
     Promise.all([bye, viaRoom]).then(function () { return new Promise(function (r) { setTimeout(r, 300); }); }).then(function () { stopEverything(); key=null; refreshComposer(); });
@@ -1158,7 +1264,7 @@
     showStep(null); el.pair.hidden=true; warn("");
     setState("lost", isHost ? "Link ended" : "You left the link"); recovery(isHost ? "This link has ended. Your messages stay here until you reload or create a new link." : "You left the link. Your messages stay here until you reload."); el.retry.hidden=true; refreshComposer();
   });
-  window.addEventListener("hashchange", function () { if (location.hash) location.reload(); });
+  window.addEventListener("hashchange", function () { if (location.hash) reloadPage(); });
   function boot() {
     if (!window.isSecureContext || !window.crypto || !crypto.subtle || !["https:","http:"].includes(location.protocol)) { warn("Open this page over HTTPS. Localhost works only for development."); setState("bad", "no secure context"); return; }
     var hash=location.hash.replace(/^#/, "");
